@@ -7,7 +7,7 @@ cd "${1:-.}"
 max=$(
   find . \
     \( -path ./node_modules -o -path ./.git -o -path ./dist \
-       -o -path ./test-results -o -path ./.codegraph \) -prune -o \
+       -o -path ./test-results \) -prune -o \
     -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.mjs' \
               -o -name '*.php' -o -name '*.sh' -o -name '*.yml' -o -name '*.yaml' \
               -o -name '*.jsonc' -o -name '*.md' -o -name 'Caddyfile' \

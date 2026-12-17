@@ -14,9 +14,6 @@ src/locales/**/messages.mjs
 /src/data/*
 !/src/data/*.example.json
 
-# Codegraph-Index ist lokal (codegraph init).
-.codegraph/
-
 # Playwright-Artefakte (Screenshots, Reports)
 test-results/
 playwright-report/
