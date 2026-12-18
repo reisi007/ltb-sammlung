@@ -69,6 +69,24 @@ isbn_map(owner, isbn, number, created_at)
 - Die Datenregeln bleiben: `containedIn` ist eine freie Notiz, Zeilen werden
   nicht dedupliziert, Sonderserien bleiben getrennt.
 
+### SSO über Authentik (Issue #41)
+
+- Caddy schützt `ltb.all-the.rest` per `forward_auth` gegen den
+  Authentik-Outpost (Brand `all-the.rest`, wie das Remote-Gate). Der
+  Outpost setzt `X-Authentik-Username`; Caddy strippt Client-Werte dieses
+  Headers vorher.
+- Die API vertraut dem Header **nur** von der konfigurierten Proxy-IP:
+  `LTB_SSO_TRUSTED_PROXY` (exakte IP oder IPv4-CIDR, kommagetrennt). Ohne
+  diese Variable ist SSO aus und es gilt wie bisher das Session-Cookie.
+- Beim ersten SSO-Login wird der lokale Benutzer angelegt, mit einem
+  zufälligen, nie ausgegebenen Passwort-Hash (Login über die Login-Seite
+  ist für dieses Konto unmöglich). Die Autorisierung bleibt lokal über
+  `owner`.
+- Der Authentik-Benutzername muss zu `[a-z0-9._-]{1,40}` passen; andere
+  Namen werden abgelehnt (401, Log-Eintrag) statt still umgeschrieben.
+- Lokale Accounts und die Login-Seite bleiben als Rollback-Fallback
+  erhalten, bis die SSO-Schranke produktiv bestätigt ist.
+
 ## 3. Cover
 
 - **Hauptreihe:** Duckipedia-Thumbnails (240 px) primär; die offizielle
