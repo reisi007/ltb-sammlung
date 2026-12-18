@@ -11,9 +11,11 @@ const workers = process.env.CI
  * Screenshot-Harness für den UI-Review (getrennt von einem normalen
  * E2E-Suite-Lauf). Aufruf:
  *
- *   UI_REVIEW_USER=admin UI_REVIEW_PASSWORD=… npm run test:screenshots
+ *   npm run test:screenshots
  *
- * Standardziel ist die Live-Seite; für lokal `UI_REVIEW_BASE_URL` setzen.
+ * Läuft gegen einen lokalen PHP-Server mit Fixture-Daten (scripts/
+ * screenshot-server.sh) und einem Test-SSO-Header. Keine Live-Zugänge, kein
+ * Passwort-Login.
  */
 export default defineConfig({
   testDir: "./e2e/screenshots",
@@ -34,8 +36,17 @@ export default defineConfig({
   timeout: 120_000,
   reporter: [["list"]],
   outputDir: "test-results/ui-screenshots",
+  webServer: {
+    command: "bash scripts/screenshot-server.sh",
+    url: "http://127.0.0.1:4173/api/health",
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+  },
   use: {
-    baseURL: process.env.UI_REVIEW_BASE_URL ?? "https://ltb.all-the.rest",
+    baseURL: "http://127.0.0.1:4173",
+    // Der lokale PHP-Server vertraut diesem Header nur von 127.0.0.1; in
+    // Produktion setzt ihn ausschließlich Caddy nach forward_auth.
+    extraHTTPHeaders: { "X-Authentik-Username": "admin" },
     // Die Quelle der UI ist Deutsch; ohne feste Locale wuerde der Browser
     // (en-US) die englischen Texte zeigen und die Selektor-Namen wechseln.
     locale: "de-DE",

@@ -33,6 +33,23 @@ function check(string $label, bool $condition): void
     echo "  FAIL {$label}\n";
 }
 
+/**
+ * Server-Parameter einer per SSO bestätigten Anfrage. Die Tests laufen ohne
+ * echten Proxy, deshalb gilt der Testadressbereich als vertrauenswürdig.
+ *
+ * @return array<string, string>
+ */
+function sso_server(string $user, string $address = '10.0.0.1'): array
+{
+    return [
+        'HTTP_HOST' => 'ltb.test',
+        'REMOTE_ADDR' => $address,
+        'HTTP_X_AUTHENTIK_USERNAME' => $user,
+    ];
+}
+
+putenv('LTB_SSO_TRUSTED_PROXY=10.0.0.0/8');
+
 function expect_validation_error(string $label, int $status, callable $callback): void
 {
     try {

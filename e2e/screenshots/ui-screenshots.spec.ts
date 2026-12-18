@@ -3,19 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { routes } from "./manifest";
 
-const USER = process.env.UI_REVIEW_USER;
-const PASSWORD = process.env.UI_REVIEW_PASSWORD;
 const MAX_SECTIONS = 8;
-
-async function login(page: import("@playwright/test").Page) {
-  await page.goto("/login.html", { waitUntil: "domcontentloaded" });
-  await page.locator("#username").fill(USER ?? "");
-  await page.locator("#password").fill(PASSWORD ?? "");
-  await page.getByRole("button", { name: "Anmelden" }).click();
-  await page.waitForURL((url) => url.pathname === "/", { timeout: 20_000 });
-  await page.waitForSelector("main", { state: "visible" });
-  await page.waitForTimeout(500);
-}
 
 /**
  * Erfasst viewport-hohe Abschnitte (80 %-Schritt, 20 % Überlappung). Bei langen
@@ -65,14 +53,6 @@ async function captureSections(
 // Es gibt keinen gemeinsamen Zustand, der ein `lock:` erfordern würde.
 for (const route of routes) {
   test(`@screenshot ${route.name}`, async ({ page }, testInfo) => {
-    if (!USER || !PASSWORD) {
-      throw new Error("UI_REVIEW_USER und UI_REVIEW_PASSWORD müssen gesetzt sein.");
-    }
-
-    if (route.auth) {
-      await login(page);
-    }
-
     await page.goto(route.path, { waitUntil: "domcontentloaded" });
     await expect(page).toHaveTitle(route.expectedTitle);
     await page.waitForTimeout(500);

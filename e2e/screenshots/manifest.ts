@@ -3,7 +3,6 @@ import type { Page } from "@playwright/test";
 export interface ScreenshotRoute {
   name: string;
   path: string;
-  auth: boolean;
   expectedTitle: string;
   /** Optional: UI-Schritte, um einen Zustand (Tab/Dialog) zu erreichen. */
   prepare?: (page: Page) => Promise<void>;
@@ -25,28 +24,19 @@ async function waitForCovers(page: Page) {
 
 export const routes: ScreenshotRoute[] = [
   {
-    name: "login",
-    path: "/login.html",
-    auth: false,
-    expectedTitle: "Anmelden – LTB-Sammlung",
-  },
-  {
     name: "collection",
     path: "/",
-    auth: true,
     expectedTitle: "LTB-Sammlung",
   },
   {
     name: "specials",
     path: "/",
-    auth: true,
     expectedTitle: "LTB-Sammlung",
     prepare: (page) => openTab(page, "Sonderserien"),
   },
   {
     name: "search-multi",
     path: "/",
-    auth: true,
     expectedTitle: "LTB-Sammlung",
     prepare: async (page) => {
       await page.getByRole("searchbox", { name: "Suche" }).fill("98765, 98766, 219");
@@ -56,7 +46,6 @@ export const routes: ScreenshotRoute[] = [
   {
     name: "donald-duck",
     path: "/",
-    auth: true,
     expectedTitle: "LTB-Sammlung",
     prepare: async (page) => {
       await openTab(page, /Donald Duck/);
@@ -66,7 +55,6 @@ export const routes: ScreenshotRoute[] = [
   {
     name: "panzerknacker",
     path: "/",
-    auth: true,
     expectedTitle: "LTB-Sammlung",
     prepare: async (page) => {
       await openTab(page, /Panzerknacker/);
@@ -76,7 +64,6 @@ export const routes: ScreenshotRoute[] = [
   {
     name: "add-volume-dialog",
     path: "/",
-    auth: true,
     expectedTitle: "LTB-Sammlung",
     prepare: async (page) => {
       await page.getByRole("button", { name: "Bände hinzufügen" }).click();
@@ -86,7 +73,6 @@ export const routes: ScreenshotRoute[] = [
   {
     name: "add-series-dialog",
     path: "/",
-    auth: true,
     expectedTitle: "LTB-Sammlung",
     prepare: async (page) => {
       await openTab(page, "Sonderserien");

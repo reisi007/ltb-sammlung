@@ -9,10 +9,10 @@ declare(strict_types=1);
  * Status, Payload und Header zurück. Dadurch ist die komplette HTTP-Schicht
  * (Auth, Origin, Body-Limit, Validierung vor dem Schreiben) direkt testbar.
  *
- * Anmeldung: eigene Benutzer + Sessions in SQLite. Das Cookie ist der einzige
- * Auth-Nachweis; ein fest verdrahteter Benutzername existiert nicht. Caddy
- * reicht `/api/*` nur per FastCGI an PHP weiter und prueft keine eigene
- * Session (`/api/auth/check` bleibt fuer Clients/Tests verfügbar).
+ * Anmeldung: ausschließlich über den SSO-Header von Authentik, den Caddy nach
+ * erfolgreicher forward_auth setzt. Es gibt keinen passwortbasierten Login
+ * und keine eigene Session; die Identität wird pro Anfrage geprüft
+ * (`/api/auth/check` bleibt für Clients/Tests verfügbar).
  *
  * Routen, Auth und Antwortformat liegen in Traits unter `Api/`; die Klasse
  * hält Konstanten, Store und Einstiegspunkt zusammen.
@@ -32,11 +32,6 @@ final class Api
     use ApiLookup;
     use ApiResponse;
 
-    private const COOKIE_NAME = 'auth';
-    private const SESSION_TTL = 43200;
-    private const LOGIN_WINDOW = 900;
-    private const LOGIN_MAX_FAILURES = 10;
-
     /** @var array<string, string> */
     public const HEADERS = [
         'Content-Type' => 'application/json; charset=utf-8',
@@ -49,9 +44,6 @@ final class Api
     ];
 
     private ?Catalog $catalog = null;
-
-    /** Einmalig pro PHP-Prozess erzeugter Dummy-Hash, siehe dummyPasswordHash(). */
-    private static ?string $dummyPasswordHash = null;
 
     /**
      * `$catalogPath` ist optional: ohne Katalogdatei antwortet `/api/lookup`

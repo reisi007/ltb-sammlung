@@ -96,7 +96,6 @@ final class Store
             $this->seedIfEmpty();
             $this->migrateSeriesNames();
             $this->backfillSeedSyncedAt();
-            $this->purgeExpiredSessions();
         } finally {
             umask($previousUmask);
         }

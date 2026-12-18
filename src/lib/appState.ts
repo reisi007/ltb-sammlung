@@ -3,7 +3,6 @@ import { loadCatalog as loadMessages, type Locale } from "../i18n";
 import type { AddItem } from "./add";
 import { loadCatalogData, type Catalog, type Collection } from "./collection";
 import {
-  HttpError,
   isWritableRepository,
   loadInitialData,
   type CollectionRepository,
@@ -108,13 +107,6 @@ export function useAppState(
           return;
         }
 
-        // Ohne gültige Session führt die App zur Anmeldung, statt einen
-        // nicht behebbaren Ladefehler zu zeigen.
-        if (error instanceof HttpError && error.status === 401) {
-          window.location.replace("/login.html");
-          return;
-        }
-
         setLoadState({
           status: "error",
           message: error instanceof Error ? error.message : String(error),
@@ -189,19 +181,9 @@ export function useAppState(
   }
 
   async function handleLogout() {
-    try {
-      await fetch("/api/logout", {
-        method: "POST",
-        credentials: "same-origin",
-        cache: "no-store",
-      });
-    } finally {
-      // ?switch=1 verhindert, dass die Login-Seite wegen einer noch
-      // gueltigen Session sofort wieder zurueckleitet. So ist ein
-      // Benutzerwechsel auch dann moeglich, wenn der Logout-Request
-      // fehlschlaegt.
-      window.location.replace("/login.html?switch=1");
-    }
+    // Es gibt keine lokale Session mehr: der Outpost beendet die
+    // Authentik-Session und leitet zurück.
+    window.location.assign("/outpost.goauthentik.io/sign_out");
   }
 
   async function handleLocaleChange(nextLocale: Locale) {

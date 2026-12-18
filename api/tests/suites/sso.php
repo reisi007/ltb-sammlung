@@ -41,6 +41,13 @@ try {
         count(array_keys($store->users(), 'florian', true)) === 1
     );
 
+    putenv('LTB_SSO_OWNER_MAP=florian=admin');
+    $response = $api->dispatch('GET', '/api/me', $ssoServer, '', 0);
+    check('owner-Zuordnung liefert den lokalen Benutzer', ($response['payload']['user'] ?? null) === 'admin');
+    $response = $api->dispatch('GET', '/api/collection', $ssoServer, '', 0);
+    check('owner-Zuordnung sieht die bestehende Sammlung', count($response['payload']['ltb']) > 0);
+    putenv('LTB_SSO_OWNER_MAP');
+
     $duplicate = ['HTTP_HOST' => 'ltb.test', 'REMOTE_ADDR' => '172.28.0.5']
         + ['HTTP_X_AUTHENTIK_USERNAME' => 'florian, admin'];
     $response = $api->dispatch('GET', '/api/me', $duplicate, '', 0);
@@ -67,11 +74,11 @@ try {
     $response = $api->dispatch(
         'POST',
         '/api/login',
-        ['HTTP_HOST' => 'ltb.test', 'REMOTE_ADDR' => '172.28.0.5'],
+        ['HTTP_HOST' => 'ltb.test', 'REMOTE_ADDR' => '172.28.0.5'] + $ssoHeader,
         $lockedLogin,
         strlen($lockedLogin)
     );
-    check('SSO-Konto hat kein nutzbares Passwort', $response['status'] === 401);
+    check('SSO-Konto hat keinen Passwort-Login', $response['status'] === 404);
 } finally {
     putenv('LTB_SSO_TRUSTED_PROXY');
 }

@@ -40,29 +40,47 @@ trait StoreSchema
         $this->db->exec(
             'CREATE TABLE IF NOT EXISTS users (
                 username TEXT PRIMARY KEY,
-                password_hash TEXT NOT NULL,
                 created_at TEXT NOT NULL
             )'
         );
-        $this->db->exec(
-            'CREATE TABLE IF NOT EXISTS sessions (
-                token_hash TEXT PRIMARY KEY,
-                username TEXT NOT NULL,
-                expires_at TEXT NOT NULL,
-                created_at TEXT NOT NULL
-            )'
-        );
-        $this->db->exec(
-            'CREATE TABLE IF NOT EXISTS login_failures (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                address TEXT NOT NULL,
-                attempted_at TEXT NOT NULL
-            )'
-        );
-        $this->db->exec(
-            'CREATE INDEX IF NOT EXISTS login_failures_address
-             ON login_failures (address, attempted_at)'
-        );
+        $this->migrateSsoOnlyAuth();
+    }
+
+    /**
+     * Entfernt den alten passwortbasierten Login: Passwort-Hashes, Sessions
+     * und Login-Fehlversuche werden gelöscht. Die Benutzernamen bleiben,
+     * damit die Sammlungszeilen ihrer owner-Zuordnung treu bleiben.
+     */
+    private function migrateSsoOnlyAuth(): void
+    {
+        $this->db->exec('DROP TABLE IF EXISTS sessions');
+        $this->db->exec('DROP TABLE IF EXISTS login_failures');
+
+        if (!$this->columnExists('users', 'password_hash')) {
+            return;
+        }
+
+        $this->db->beginTransaction();
+
+        try {
+            $this->db->exec('ALTER TABLE users RENAME TO users_legacy');
+            $this->db->exec(
+                'CREATE TABLE users (
+                    username TEXT PRIMARY KEY,
+                    created_at TEXT NOT NULL
+                )'
+            );
+            $this->db->exec(
+                'INSERT OR IGNORE INTO users (username, created_at)
+                 SELECT username, created_at FROM users_legacy'
+            );
+            $this->db->exec('DROP TABLE users_legacy');
+            $this->db->commit();
+        } catch (Throwable $error) {
+            $this->db->rollBack();
+
+            throw $error;
+        }
     }
 
     private function ensureColumn(string $table, string $column): void

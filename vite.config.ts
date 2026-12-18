@@ -58,7 +58,6 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(process.cwd(), "index.html"),
-        login: resolve(process.cwd(), "login.html"),
       },
     },
   },
@@ -107,7 +106,7 @@ export default defineConfig({
         // Sammlungs-Snapshot) werden beim Aktivieren entfernt.
         cleanupOutdatedCaches: true,
         navigateFallback: `${base}index.html`,
-        navigateFallbackDenylist: [/\/api\//, /\/login\.html/],
+        navigateFallbackDenylist: [/\/api\//],
         runtimeCaching: [
           {
             // Cover nur zur Laufzeit cachen; es wird nichts mitgeliefert.

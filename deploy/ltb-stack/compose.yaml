@@ -3,8 +3,8 @@
 # Wird von deploy.sh nach /opt/stacks/ltb/compose.yaml installiert. Der
 # PHP-Container haengt nur im dedizierten Docker-Netz `ltb-edge`, in dem
 # ausschliesslich Caddy und ltb-php liegen; Caddy spricht ihn per FastCGI an.
-# Benutzer und Sessions liegen in derselben SQLite-Datenbank wie die Sammlung;
-# ein externer Auth-Sidecar ist nicht mehr noetig.
+# Authentifiziert wird ausschliesslich per Authentik-SSO-Header von Caddy;
+# es gibt keinen Passwort-Login und keine eigenen Sessions mehr.
 #
 # Haertung: ltb-php laeuft als www-data (82:82) ohne Capabilities, mit
 # no-new-privileges und read-only Rootfs; /tmp ist die einzige beschreibbare
@@ -55,10 +55,14 @@ services:
       # Optionaler Katalog für GET /api/lookup. Fehlt die Datei, nutzt der
       # Lookup nur die gelernten ISBN-Zuordnungen.
       LTB_CATALOG: /srv/seed/catalog.json
-      # SSO (#41): nur setzen, wenn Caddy per forward_auth den
-      # X-Authentik-Username-Header setzt. Wert = IP/CIDR des Caddy-Containers
-      # im ltb-edge-Netz (z. B. 172.28.0.1/32). Leer/fehlend = SSO aus.
-      # LTB_SSO_TRUSTED_PROXY: 172.28.0.1/32
+      # SSO (#41): Caddy setzt nach forward_auth den X-Authentik-Username-
+      # Header. Wert = IP/CIDR des Caddy-Containers im ltb-edge-Netz
+      # (gemessen: 192.168.0.3/32). Ohne diesen Wert antwortet die API mit 401.
+      LTB_SSO_TRUSTED_PROXY: 192.168.0.3/32
+      # Kein Auth-Fallback, nur eine Identity-Zuordnung: der bestehende
+      # owner `admin` (122 Zeilen) bleibt sichtbar, weil Authentik den
+      # Benutzer `akadmin` nennt. Ohne Zuordnung wäre die Sammlung leer.
+      LTB_SSO_OWNER_MAP: akadmin=admin
     volumes:
       - /home/webadmin/websites/ltb-api:/srv/api:ro
       - /home/webadmin/websites/ltb-seed:/srv/seed:ro
