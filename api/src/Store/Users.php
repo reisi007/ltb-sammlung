@@ -43,7 +43,7 @@ trait StoreUsers
 
     /**
      * Liefert den lokalen Benutzer zu einer per SSO bestätigten Identität und
-     * legt ihn beim ersten Login an.
+     * legt ihn beim ersten SSO-Request an.
      *
      * Die Authentifizierung kommt vom IdP; die Autorisierung (owner der
      * Zeilen) bleibt lokal.

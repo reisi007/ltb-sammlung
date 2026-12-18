@@ -18,7 +18,7 @@ require_once __DIR__ . '/Store/Series.php';
  * leer ist. Zeilen werden nie dedupliziert — eine Nummer darf mehrfach
  * vorkommen, pro Exemplar eine Zeile.
  *
- * Alle Sammlungsdaten gehören einem Benutzer (`owner`). Benutzer und Sessions
+ * Alle Sammlungsdaten gehören einem Benutzer (`owner`). Benutzer und Daten
  * liegen in derselben Datenbank, damit ein Deployment nur ein Volume braucht.
  *
  * Die Methoden sind nach Themen in Traits unter `Store/` gruppiert; die
