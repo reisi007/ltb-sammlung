@@ -45,12 +45,13 @@ trait ApiResponse
     }
 
     /**
-     * Einfacher CSRF-Schutz: Wenn der Browser einen Origin sendet, müssen
-     * Schema und Host zum eigenen Host passen. Zusammen mit SameSite=Lax am
-     * Auth-Cookie reicht das für eine JSON-API ohne eigene Tokens.
+     * CSRF-Schutz: Wenn der Browser einen Origin sendet, müssen Schema und
+     * Host zum eigenen Host passen. Authentifiziert wird per SSO-Header von
+     * Caddy, nicht per Cookie; der Origin-Check bleibt zusaetzlich bestehen.
      *
-     * Der Dev-Schalter `LTB_INSECURE_COOKIES=1` erlaubt zusaetzlich `http`,
-     * damit die lokale Entwicklung nicht zwingend HTTPS braucht.
+     * Der Dev-Schalter `LTB_INSECURE_COOKIES=1` (historischer Name) erlaubt
+     * zusaetzlich `http` als Origin-Schema, damit die lokale Entwicklung
+     * nicht zwingend HTTPS braucht.
      *
      * @param array<string, mixed> $server
      */

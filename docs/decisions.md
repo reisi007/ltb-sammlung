@@ -32,6 +32,12 @@ als GitHub-Issue im Repository, nicht hier.
 
 ## 2. Authentifizierung: eigene Login-Seite, Ziel Multi-User
 
+> **Nachtrag (Issue #43):** Es gibt keinen Passwort-Login mehr. `login.html`,
+> Sessions, Passwort-Hashes und Login-Fehlversuche sind entfernt; die
+> Identität kommt ausschließlich aus dem `X-Authentik-Username`-Header, den
+> Caddy nach `forward_auth` setzt. Die folgenden Absätze beschreiben den
+> früheren Stand.
+
 ### Umgesetzt (Issue #10)
 
 - Eigene Login-Seite `login.html` (Teil des Vite-Builds, daisyUI-Komponenten:
@@ -141,9 +147,9 @@ isbn_map(owner, isbn, number, created_at)
   **gelernt vor Katalog** — Client und API verhalten sich identisch. Der
   Katalog ist optional (`LTB_CATALOG`, Deploy: `/srv/seed/catalog.json`);
   ohne Datei bleibt nur `isbn_map`. Ungültige ISBN ist 400, unbekannt 404.
-- **Auth der API:** Sessions in SQLite; ohne gültiges Cookie antwortet die
-  API mit 401. Schreibende Requests prüfen zusätzlich den `Origin` gegen den
-  Host. Benutzerverwaltung per CLI.
+- **Auth der API:** Authentik-SSO über den Header von Caddy; ohne gültige
+  Identität antwortet die API mit 401. Schreibende Requests prüfen
+  zusätzlich den `Origin` gegen den Host.
 - **Backup:** `deploy/ltb-vacuum.sh` läuft täglich um 02:45 per Cron (vor dem
   zentralen Server-Backup um 03:00, das die Tagesdatei mitprüft), schreibt
   `/var/backups/ltb/ltb-<Datum>.sqlite.gz` (`VACUUM INTO` plus
