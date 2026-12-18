@@ -5,15 +5,13 @@ declare(strict_types=1);
 /**
  * JSON-API der LTB-Sammlung.
  *
- * Läuft als PHP-FPM hinter Caddy. Benutzer und Sessions liegen in SQLite;
- * jede Anfrage auf Sammlungsdaten braucht ein gültiges Session-Cookie und
- * antwortet sonst mit 401. Der Dienst ist nur im Docker-Netz erreichbar,
+ * Läuft als PHP-FPM hinter Caddy. Jede Anfrage auf Sammlungsdaten braucht
+ * eine per Authentik-SSO bestätigte Identität (Header vom vertrauten Proxy)
+ * und antwortet sonst mit 401. Der Dienst ist nur im Docker-Netz erreichbar,
  * nicht direkt aus dem Internet.
  *
  * Routen:
- *   POST   /api/login        anmelden (Session-Cookie)
- *   POST   /api/logout       Session beenden
- *   GET    /api/me           angemeldeten Benutzer lesen
+ *   GET    /api/me           SSO-Benutzer lesen
  *   GET    /api/collection   Sammlung lesen
  *   POST   /api/ltb          bis zu 200 LTB-Zeilen anlegen (Duplikate erlaubt)
  *   POST   /api/series       Sonderserie anlegen (optional mit bis zu 200 Bänden)

@@ -5,9 +5,8 @@ declare(strict_types=1);
 /**
  * Routentabelle der JSON-API.
  *
- * Oeffentliche Auth-Routen stehen vor der Session-Pruefung; alle anderen
- * Routen brauchen ein gueltiges Cookie. Schreibende Routen pruefen zusaetzlich
- * den Origin.
+ * Alle Routen außer dem Health-Check brauchen eine per SSO-Header bestätigte
+ * Identität. Schreibende Routen prüfen zusätzlich den Origin.
  */
 trait ApiRoutes
 {
@@ -30,29 +29,15 @@ trait ApiRoutes
             throw new ValidationError(404, 'Unbekannte Route.');
         }
 
-        // Oeffentliche Auth-Routen. /api/login|me|logout bleiben als Alias,
-        // damit die vorhandene Login-Seite unveraendert funktioniert.
-        if (($path === '/api/login' || $path === '/api/auth/login') && $method === 'POST') {
-            return $this->login($server, $rawBody, $contentLength);
-        }
+        $user = $this->currentUser($server);
 
         if (($path === '/api/me' || $path === '/api/auth/me') && $method === 'GET') {
-            $user = $this->currentUser($server);
-
             return self::response(200, ['user' => $user]);
         }
 
         if ($path === '/api/auth/check' && $method === 'GET') {
-            $user = $this->currentUser($server);
-
             return self::response(200, ['ok' => true, 'user' => $user]);
         }
-
-        if (($path === '/api/logout' || $path === '/api/auth/logout') && $method === 'POST') {
-            return $this->logout($server);
-        }
-
-        $user = $this->currentUser($server);
 
         if ($path === '/api/collection' && $method === 'GET') {
             $collection = $this->store->collection($user);

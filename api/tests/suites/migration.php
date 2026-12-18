@@ -126,10 +126,10 @@ check('Migration laesst neue Benutzer leer', $legacyStore->collection('neu')['lt
 $legacyAgain = new Store($legacyPath, $workDir . '/no-seed.json');
 check('Migration ist idempotent', count($legacyAgain->collection('admin')['ltb']) === 1);
 
-echo "Sessions und Benutzer\n";
+echo "Benutzer ohne Passwort\n";
 $beforeCreate = time();
-$store->createUser('sessionuser', password_hash('sessionpass', PASSWORD_DEFAULT));
-$emptyUpdatedAt = $store->collection('sessionuser')['meta']['updatedAt'];
+$store->createUser('sso-user');
+$emptyUpdatedAt = $store->collection('sso-user')['meta']['updatedAt'];
 $emptyUpdatedTime = strtotime($emptyUpdatedAt);
 check(
     'leerer Benutzer nutzt seine Anlagezeit als updatedAt',
@@ -137,16 +137,59 @@ check(
         && $emptyUpdatedTime >= $beforeCreate
         && $emptyUpdatedTime <= time() + 1
 );
-$store->createSession(hash('sha256', 'token-a'), 'sessionuser', 3600);
-check('Session ist gueltig', $store->sessionUser(hash('sha256', 'token-a')) === 'sessionuser');
-$store->setUserPassword('sessionuser', password_hash('neuespass', PASSWORD_DEFAULT));
-check(
-    'Passwortwechsel beendet bestehende Sessions',
-    $store->sessionUser(hash('sha256', 'token-a')) === null
+$store->deleteUser('sso-user');
+check('geloeschter Benutzer ist weg', $store->findUser('sso-user') === null);
+
+echo "Migration entfernt den Passwort-Login\n";
+$oldAuthPath = $workDir . '/old-auth.sqlite';
+$oldAuth = new PDO('sqlite:' . $oldAuthPath);
+$oldAuth->exec(
+    'CREATE TABLE users (
+        username TEXT PRIMARY KEY,
+        password_hash TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    )'
 );
-$store->createSession(hash('sha256', 'token-b'), 'sessionuser', 3600);
-$store->deleteUser('sessionuser');
-check(
-    'geloeschter Benutzer hat keine gueltige Session',
-    $store->sessionUser(hash('sha256', 'token-b')) === null
+$oldAuth->exec(
+    'CREATE TABLE sessions (
+        token_hash TEXT PRIMARY KEY,
+        username TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    )'
 );
+$oldAuth->exec(
+    'CREATE TABLE login_failures (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        address TEXT NOT NULL,
+        attempted_at TEXT NOT NULL
+    )'
+);
+$oldAuth->exec(
+    "INSERT INTO users (username, password_hash, created_at)
+     VALUES ('legacy', 'hash', '2026-01-01T00:00:00+00:00')"
+);
+$oldAuth = null;
+
+$migrated = new Store($oldAuthPath, $workDir . '/no-seed.json');
+check('Benutzername bleibt erhalten', $migrated->findUser('legacy') !== null);
+
+$checkDb = new PDO('sqlite:' . $oldAuthPath);
+$columns = array_column(
+    $checkDb->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC),
+    'name'
+);
+check('password_hash ist entfernt', !in_array('password_hash', $columns, true));
+check(
+    'sessions ist entfernt',
+    $checkDb->query(
+        "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'sessions'"
+    )->fetchColumn() === 0
+);
+check(
+    'login_failures ist entfernt',
+    $checkDb->query(
+        "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'login_failures'"
+    )->fetchColumn() === 0
+);
+$checkDb = null;

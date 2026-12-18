@@ -82,16 +82,6 @@ async function requestJson(
   });
 
   if (!response.ok) {
-    // Auch nach dem initialen Laden: eine abgelaufene Session beim Schreiben
-    // soll zur Anmeldung fuehren, nicht nur eine Dialogfehlermeldung zeigen.
-    if (
-      response.status === 401 &&
-      typeof window !== "undefined" &&
-      !window.location.pathname.startsWith("/login.html")
-    ) {
-      window.location.replace("/login.html");
-    }
-
     let message = `HTTP ${response.status}`;
 
     try {

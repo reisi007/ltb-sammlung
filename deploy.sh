@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # =============================================================================
-# deploy.sh — statischen Prototyp auf ltb.all-the.rest spiegeln
+# deploy.sh — statischen Prototyp und API auf ltb.all-the.rest spiegeln
 # =============================================================================
 # Das Ziel ist der Host-Pfad /home/webadmin/websites/ltb.all-the.rest, der im
 # proxy-stack read-only unter /srv/websites/ltb.all-the.rest gemountet wird.
-# Auth macht die PHP-API selbst (Benutzer + Sessions in SQLite). Caddy liefert
-# nur statische Dateien und reicht /api/* per FastCGI an PHP weiter.
+# Auth macht ausschließlich Authentik: Caddy prüft per forward_auth und setzt
+# den SSO-Header; die PHP-API vertraut ihm nur von der Caddy-IP. Es gibt keinen
+# Passwort-Login und keine eigenen Sessions mehr.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -52,41 +53,42 @@ RSYNC_FLAGS=(
 
 if [[ "$DRY_RUN" == true ]]; then
   echo "Dry run: kein Upload, kein Remote-Zugriff. Geplante Schritte:"
-  echo "  1. BASE_PATH=/ npm run build"
-  echo "  2. Pruefung: dist/index.html nicht leer und mit /assets/-Pfaden"
-  echo "  3. ssh root@reisinger.pictures 'mkdir -p …/ltb.all-the.rest …/ltb-api …/ltb-seed /opt/stacks/ltb'"
-  echo "  4. rsync ${RSYNC_FLAGS[*]} ./dist/ $REMOTE"
-  echo "  5. rsync ./api/ $API_REMOTE und src/data/{collection,catalog}.json nach $SEED_REMOTE"
-  echo "  6. compose.yaml nach $STACK_DIR und 'docker compose up -d'"
-  echo "  7. logrotate-Konfiguration nach /etc/logrotate.d/ltb-vacuum installieren und mit logrotate -d validieren"
-  echo "  8. curl / (200 App-Huelle), /api/health (ok) und /api/collection (401)"
-  echo "  9. Login ueber die API, danach muessen meta.source=sqlite und LTB-Zeilen vorhanden sein"
+  echo "  1. node scripts/ensure-data.mjs --check"
+  echo "  2. npm run verify, npm run lint:api, npm run test:api"
+  echo "  3. BASE_PATH=/ npm run build"
+  echo "  4. Pruefung: dist/index.html mit /assets/-Pfaden, kein dist/login.html"
+  echo "  5. ssh root@reisinger.pictures 'mkdir -p …/ltb.all-the.rest …/ltb-api …/ltb-seed /opt/stacks/ltb'"
+  echo "  6. rsync ${RSYNC_FLAGS[*]} ./dist/ $REMOTE (loescht die alte Login-Seite)"
+  echo "  7. rsync ./api/ $API_REMOTE und src/data/{collection,catalog}.json nach $SEED_REMOTE"
+  echo "  8. compose.yaml nach $STACK_DIR und 'docker compose up -d'"
+  echo "  9. logrotate-Konfiguration installieren und mit logrotate -d validieren"
+  echo " 10. Migration ausloesen, DB-Zaehlung, SSO-Schranke (302 nach auth.all-the.rest) pruefen"
   exit 0
-fi
-
-if [[ -z "${LTB_USER:-}" || -z "${LTB_PASSWORD:-}" ]]; then
-  echo "FEHLER: LTB_USER und LTB_PASSWORD sind Pflicht." >&2
-  echo "        Der Deploy legt den Benutzer an und prueft die Datenbank." >&2
-  exit 1
-fi
-if [[ ! "$LTB_USER" =~ ^[a-z0-9._-]{1,40}$ ]]; then
-  echo "FEHLER: LTB_USER darf nur a-z, 0-9, Punkt, Unterstrich und Bindestrich enthalten." >&2
-  exit 1
 fi
 
 echo "Pruefe, dass echte Daten vorhanden sind (keine Platzhalter) ..."
 node scripts/ensure-data.mjs --check
 
+echo "Lokale Gates ..."
+npm run verify
+npm run lint:api
+npm run test:api
+
 echo "Baue Prototyp mit BASE_PATH=/ ..."
 BASE_PATH=/ npm run build
 
-for required in dist/index.html dist/login.html dist/sw.js dist/manifest.webmanifest; do
+for required in dist/index.html dist/sw.js dist/manifest.webmanifest; do
   if [[ ! -s "$required" ]]; then
     echo "FEHLER: $required fehlt oder ist leer — kein Deploy." >&2
     echo "        rsync --delete würde die Live-Datei entfernen." >&2
     exit 1
   fi
 done
+
+if [[ -e dist/login.html ]]; then
+  echo "FEHLER: dist/login.html existiert noch — der Passwort-Login muss entfernt sein." >&2
+  exit 1
+fi
 
 if grep -q 'src="/ltb-sammlung/' dist/index.html; then
   echo "FEHLER: dist/ wurde mit dem GitHub-Pages-Basispfad gebaut." >&2
@@ -99,9 +101,7 @@ if ! grep -q 'src="/assets/' dist/index.html; then
   exit 1
 fi
 
-# Private Sammlungsdaten duerfen nie als oeffentliches Asset im Build landen:
-# die App-Huelle ist ohne Login erreichbar, nur /api/* ist geschuetzt. Der
-# Check ist formatunabhaengig (auch minifizierte/unquotierte Snapshots).
+# Private Sammlungsdaten duerfen nie als oeffentliches Asset im Build landen.
 if ! node scripts/assert-no-collection-data.mjs dist; then
   echo "FEHLER: dist/ enthaelt Sammlungsdaten (Snapshot). Kein Deploy." >&2
   exit 1
@@ -154,8 +154,6 @@ if ! "$RSYNC_BIN" ./deploy/ltb-vacuum.logrotate \
   echo "FEHLER: logrotate-Konfiguration konnte nicht uebertragen werden." >&2
   exit 1
 fi
-# logrotate -d exitet auch bei ignorierter Config mit 0 (falscher Owner),
-# deshalb zusaetzlich auf "error:" und die tatsaechlich gelesene Datei pruefen.
 validation="$(ssh $SSH_OPTS -T root@reisinger.pictures \
     "logrotate -d /etc/logrotate.d/ltb-vacuum.next 2>&1" || true)"
 if printf '%s\n' "$validation" | grep -qi 'error:' ||
@@ -170,100 +168,29 @@ ssh $SSH_OPTS -T root@reisinger.pictures \
   "mv -f /etc/logrotate.d/ltb-vacuum.next /etc/logrotate.d/ltb-vacuum"
 echo "logrotate-Konfiguration installiert (root:root 0644) und mit logrotate -d validiert"
 
-echo "Lege den Benutzer an, falls er noch fehlt ..."
-users="$(ssh $SSH_OPTS -T root@reisinger.pictures \
-  "docker exec -i ltb-php php /srv/api/bin/user.php list" 2>/dev/null || true)"
-if ! printf '%s\n' "$users" | grep -Fxq "$LTB_USER"; then
-  printf '%s\n' "$LTB_PASSWORD" | ssh $SSH_OPTS -T root@reisinger.pictures \
-    "docker exec -i ltb-php php /srv/api/bin/user.php add $LTB_USER"
-  echo "Benutzer $LTB_USER angelegt."
-else
-  echo "Benutzer $LTB_USER existiert bereits (Passwort bleibt unveraendert)."
-fi
+echo "Loese die Datenbank-Migration aus und pruefe den Stack ..."
+ssh $SSH_OPTS -T root@reisinger.pictures \
+  "docker exec -i ltb-php php /srv/api/bin/user.php list >/dev/null"
 
-echo "Pruefe, ob die App-Huelle antwortet ..."
-response="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://ltb.all-the.rest/ || true)"
-if [[ "$response" != "200" ]]; then
-  echo "FEHLER: https://ltb.all-the.rest/ antwortet mit HTTP ${response:-keine Antwort}." >&2
+trusted_proxy="$(ssh $SSH_OPTS -T root@reisinger.pictures \
+  "docker inspect ltb-php --format '{{range .Config.Env}}{{println .}}{{end}}' | grep '^LTB_SSO_TRUSTED_PROXY=' || true")"
+if [[ -z "$trusted_proxy" ]]; then
+  echo "FEHLER: LTB_SSO_TRUSTED_PROXY fehlt im Container — SSO waere aus." >&2
   exit 1
 fi
-echo "HTTP $response (App-Huelle; Daten bleiben hinter der API-Auth)"
 
-# Die Login-Seite muss ohne Cookie ausgeliefert werden, inklusive ihres
-# eigenen CSS/JS — sonst ist die Anmeldung fuer neue Besucher kaputt.
-echo "Pruefe die Login-Seite ohne Cookie ..."
-login_response="$(curl -s -o /dev/null -w '%{http_code} %{content_type}' --max-time 15 https://ltb.all-the.rest/login.html || true)"
-read -r login_status login_type <<< "$login_response" || true
-if [[ "$login_status" != "200" || "$login_type" != text/html* ]]; then
-  echo "FEHLER: /login.html antwortet mit HTTP ${login_status:-keine Antwort} (${login_type:-ohne Typ})." >&2
+caddy_ip="$(ssh $SSH_OPTS -T root@reisinger.pictures \
+  "docker inspect caddy --format '{{with index .NetworkSettings.Networks \"ltb-edge\"}}{{.IPAddress}}{{end}}'" 2>/dev/null || true)"
+if [[ -z "$caddy_ip" ]]; then
+  echo "FEHLER: Caddy hat keine IP im ltb-edge-Netz." >&2
   exit 1
 fi
-echo "HTTP $login_status ($login_type)"
-
-login_page="$(curl -s --max-time 15 https://ltb.all-the.rest/login.html || true)"
-login_assets="$(printf '%s' "$login_page" | grep -oE '(/assets/[^"]+|/icon\.svg|/icons/[^"]+|/manifest\.webmanifest|/registerSW\.js)' | sort -u || true)"
-if [[ -z "$login_assets" ]]; then
-  echo "FEHLER: /login.html referenziert keine Assets." >&2
+if [[ "$trusted_proxy" != "LTB_SSO_TRUSTED_PROXY=${caddy_ip}/32" ]]; then
+  echo "FEHLER: ${trusted_proxy} passt nicht zur Caddy-IP ${caddy_ip}/32." >&2
   exit 1
 fi
-while IFS= read -r asset; do
-  asset_status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "https://ltb.all-the.rest$asset" || true)"
-  if [[ "$asset_status" != "200" ]]; then
-    echo "FEHLER: Login-Asset $asset antwortet mit HTTP $asset_status statt 200." >&2
-    echo "        Ohne Cookie waere die Login-Seite ungestylt und funktionslos." >&2
-    exit 1
-  fi
-done <<< "$login_assets"
-echo "Login-Assets ohne Cookie erreichbar: $(printf '%s\n' "$login_assets" | wc -l | tr -d ' ')"
+echo "Container: $trusted_proxy (Caddy im ltb-edge: $caddy_ip)"
 
-echo "Pruefe die API ..."
-health="$(curl -s --max-time 15 https://ltb.all-the.rest/api/health || true)"
-if [[ "$health" != *'"status":"ok"'* ]]; then
-  echo "FEHLER: /api/health antwortet nicht wie erwartet: ${health:-keine Antwort}" >&2
-  exit 1
-fi
-collection_status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://ltb.all-the.rest/api/collection || true)"
-if [[ "$collection_status" != "401" ]]; then
-  echo "FEHLER: /api/collection ohne Cookie antwortet mit HTTP $collection_status statt 401." >&2
-  exit 1
-fi
-echo "API gesund, Sammlung ohne Cookie geschuetzt (401)"
-
-cookie_jar="$(mktemp)"
-trap 'rm -f "$cookie_jar"' EXIT
-login_body="$(node -e '
-console.log(JSON.stringify({ username: process.argv[1], password: process.argv[2] }));
-' "$LTB_USER" "$LTB_PASSWORD")"
-login_status="$(curl -s -o /dev/null -w '%{http_code}' -c "$cookie_jar" \
-    -X POST -H 'content-type: application/json' \
-    -d "$login_body" \
-    https://ltb.all-the.rest/api/login || true)"
-if [[ "$login_status" != "200" ]]; then
-    echo "FEHLER: Login ueber die API antwortet mit HTTP $login_status." >&2
-    exit 1
-fi
-collection_body="$(mktemp)"
-read_status="$(curl -s -o "$collection_body" -w '%{http_code}' -b "$cookie_jar" \
-    https://ltb.all-the.rest/api/collection || true)"
-if [[ "$read_status" != "200" ]]; then
-    echo "FEHLER: /api/collection mit Cookie antwortet mit HTTP $read_status." >&2
-    rm -f "$collection_body"
-    exit 1
-fi
-
-# Eine leere oder nicht geseedete Datenbank darf keinen gruenen Deploy geben.
-# Bewusst mit node (ohnehin Voraussetzung) statt eines weiteren Tools.
-ltb_rows="$(node -e '
-const fs = require("node:fs");
-const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-const rows = data.meta?.source === "sqlite" ? data.ltb?.length ?? 0 : 0;
-console.log(rows);
-' "$collection_body" 2>/dev/null || echo 0)"
-rm -f "$collection_body"
-
-# Die Datenbank als Ganzes pruefen, nicht nur die Zeilen des Login-Benutzers:
-# im Mehrbenutzerbetrieb darf ein neuer Benutzer leer starten, waehrend die
-# Sammlung des Admins gefuellt ist.
 db_rows="$(ssh $SSH_OPTS -T root@reisinger.pictures \
     "docker exec -i ltb-php php -r 'echo (int) (new PDO(\"sqlite:/data/ltb.sqlite\"))->query(\"SELECT COUNT(*) FROM rows\")->fetchColumn();'" \
     2>/dev/null || true)"
@@ -275,6 +202,50 @@ if (( db_rows < 1 )); then
     echo "FEHLER: Die Datenbank enthaelt keine Zeilen (Quelle/Seed pruefen)." >&2
     exit 1
 fi
-echo "Login und Sammlung mit Cookie: HTTP 200, ${ltb_rows} LTB-Zeilen (DB gesamt: ${db_rows})"
+echo "Datenbank: ${db_rows} Zeilen"
+
+# Der SSO-Benutzer muss die bestehende Sammlung sehen. LTB_SSO_OWNER_MAP
+# bildet den IdP-Namen auf den lokalen owner ab; jeder Ziel-owner braucht
+# Zeilen, sonst meldet der Deploy gruen, waehrend die App leer bleibt.
+owner_map="$(ssh $SSH_OPTS -T root@reisinger.pictures \
+  "docker inspect ltb-php --format '{{range .Config.Env}}{{println .}}{{end}}' | grep '^LTB_SSO_OWNER_MAP=' || true")"
+if [[ -n "$owner_map" ]]; then
+  per_owner="$(ssh $SSH_OPTS -T root@reisinger.pictures \
+    "docker exec -i ltb-php php -r 'foreach ((new PDO(\"sqlite:/data/ltb.sqlite\"))->query(\"SELECT owner, COUNT(*) FROM rows GROUP BY owner\") as \$r) { echo \$r[0], \"=\", \$r[1], \"\n\"; }'" \
+    2>/dev/null || true)"
+  targets="${owner_map#LTB_SSO_OWNER_MAP=}"
+  IFS=',' read -r -a pairs <<< "$targets"
+  for pair in "${pairs[@]}"; do
+    owner="${pair#*=}"
+    [[ -z "$owner" || "$owner" == "$pair" ]] && continue
+    owner_rows="$(printf '%s\n' "$per_owner" | awk -F= -v o="$owner" '$1 == o { print $2; exit }')"
+    if [[ ! "${owner_rows:-}" =~ ^[0-9]+$ ]] || (( owner_rows < 1 )); then
+      echo "FEHLER: owner '$owner' aus LTB_SSO_OWNER_MAP hat keine Zeilen." >&2
+      exit 1
+    fi
+    echo "owner '$owner' (aus LTB_SSO_OWNER_MAP): ${owner_rows} Zeilen"
+  done
+fi
+
+echo "Pruefe die SSO-Schranke ohne Cookie ..."
+response="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://ltb.all-the.rest/ || true)"
+if [[ "$response" != "302" ]]; then
+  echo "FEHLER: https://ltb.all-the.rest/ antwortet mit HTTP ${response:-keine Antwort} statt 302 zur Anmeldung." >&2
+  exit 1
+fi
+location="$(curl -sI --max-time 15 https://ltb.all-the.rest/ |
+  tr -d '\r' | awk 'tolower($1) == "location:" { $1=""; sub(/^ /, ""); print; exit }' || true)"
+if [[ "$location" != *"auth.all-the.rest"* ]]; then
+  echo "FEHLER: SSO-Weiterleitung zeigt nicht nach auth.all-the.rest: ${location:-keine Location}" >&2
+  exit 1
+fi
+echo "SSO-Schranke aktiv: HTTP 302 -> $location"
+
+login_status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://ltb.all-the.rest/login.html || true)"
+if [[ "$login_status" == "200" ]]; then
+  echo "FEHLER: /login.html wird noch oeffentlich ausgeliefert." >&2
+  exit 1
+fi
+echo "/login.html wird nicht mehr oeffentlich ausgeliefert (HTTP $login_status)"
 
 echo "Deploy abgeschlossen: https://ltb.all-the.rest/"

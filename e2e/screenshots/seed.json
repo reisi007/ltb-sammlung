@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "sheetId": "screenshot-fixture",
+    "sheetUrl": "https://example.test/screenshot-fixture",
+    "syncedAt": "2026-01-01T00:00:00+00:00"
+  },
+  "ltb": [
+    { "number": 1, "containedIn": null },
+    { "number": 2, "containedIn": "MM 1" },
+    { "number": 219, "containedIn": null },
+    { "number": 219, "containedIn": "Sammelband" }
+  ],
+  "specials": [
+    { "name": "LTB Spezial", "numbers": [1, 2, 3] },
+    { "name": "LTB Extra", "numbers": [1] }
+  ],
+  "donaldDuck": [{ "number": 1, "containedIn": null }],
+  "panzerknacker": [{ "number": 1, "containedIn": null }]
+}

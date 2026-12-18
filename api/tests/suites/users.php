@@ -3,21 +3,7 @@
 declare(strict_types=1);
 
 echo "Mehrere Benutzer\n";
-$zoeLogin = '{"username":"zoe","password":"zoe-geheim"}';
-$response = $api->dispatch(
-    'POST',
-    '/api/login',
-    ['HTTP_HOST' => 'ltb.test', 'REMOTE_ADDR' => '10.0.0.2'],
-    $zoeLogin,
-    strlen($zoeLogin)
-);
-check('zweiter Benutzer kann sich anmelden', $response['status'] === 200);
-preg_match('/auth=([a-f0-9]{64})/', (string) ($response['headers']['Set-Cookie'] ?? ''), $zoeMatch);
-$zoe = [
-    'HTTP_HOST' => 'ltb.test',
-    'REMOTE_ADDR' => '10.0.0.2',
-    'HTTP_COOKIE' => 'auth=' . ($zoeMatch[1] ?? ''),
-];
+$zoe = sso_server('zoe', '10.0.0.2');
 
 $zoeCollection = $api->dispatch('GET', '/api/collection', $zoe, '', 0);
 check('neuer Benutzer startet mit leerer Sammlung', count($zoeCollection['payload']['ltb']) === 0);

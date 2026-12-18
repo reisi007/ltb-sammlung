@@ -2,57 +2,39 @@
 
 declare(strict_types=1);
 
-echo "Login-Sicherheit\n";
-$wrong = '{"username":"admin","password":"falsch"}';
-$response = $api->dispatch(
-    'POST',
-    '/api/login',
-    ['HTTP_HOST' => 'ltb.test', 'REMOTE_ADDR' => '10.9.9.9'],
-    $wrong,
-    strlen($wrong)
+echo "Nur SSO, kein Passwort-Login\n";
+$body = json_encode(
+    ['username' => 'admin', 'password' => bin2hex(random_bytes(8))],
+    JSON_THROW_ON_ERROR
 );
-check('falsches Passwort ist 401', $response['status'] === 401);
-for ($attempt = 0; $attempt < 10; $attempt++) {
-    $store->recordLoginFailure('10.9.9.9');
-}
-$response = $api->dispatch(
-    'POST',
-    '/api/login',
-    ['HTTP_HOST' => 'ltb.test', 'REMOTE_ADDR' => '10.9.9.9'],
-    $loginBody,
-    strlen($loginBody)
-);
-check('zu viele Fehlversuche sind 429', $response['status'] === 429);
 
-echo "Logout-Origin\n";
-// Eigener, frischer Token: der finale Logout-Test weiter unten benutzt $admin
-// und muss von diesen Checks unberuehrt bleiben.
-$logoutToken = bin2hex(random_bytes(32));
-$store->createSession(hash('sha256', $logoutToken), 'admin', 3600);
-$logoutSession = [
+foreach (['/api/login', '/api/auth/login', '/api/logout', '/api/auth/logout'] as $path) {
+    $response = $api->dispatch('POST', $path, sso_server('admin'), $body, strlen($body));
+    check("{$path} ist entfernt", $response['status'] === 404);
+}
+
+$oldCookie = [
     'HTTP_HOST' => 'ltb.test',
     'REMOTE_ADDR' => '10.0.0.1',
-    'HTTP_COOKIE' => 'auth=' . $logoutToken,
+    'HTTP_COOKIE' => 'auth=' . str_repeat('a', 64),
 ];
-$foreignLogout = $logoutSession + ['HTTP_ORIGIN' => 'https://evil.test'];
-$response = $api->dispatch('POST', '/api/logout', $foreignLogout, '', 0);
-check('Logout mit fremdem Origin ist 403', $response['status'] === 403);
-$response = $api->dispatch('GET', '/api/collection', $logoutSession, '', 0);
-check('fremder Logout laesst die Session gueltig', $response['status'] === 200);
-$sameOriginLogout = $logoutSession + ['HTTP_ORIGIN' => 'https://ltb.test'];
-$response = $api->dispatch('POST', '/api/logout', $sameOriginLogout, '', 0);
-check('Logout mit eigenem Origin ist 200', $response['status'] === 200);
-$response = $api->dispatch('GET', '/api/collection', $logoutSession, '', 0);
-check('eigener Logout beendet die Session', $response['status'] === 401);
+$response = $api->dispatch('GET', '/api/collection', $oldCookie, '', 0);
+check('altes Session-Cookie wird nicht mehr akzeptiert', $response['status'] === 401);
 
-$response = $api->dispatch(
-    'POST',
-    '/api/logout',
-    $admin,
-    '',
-    0
-);
-check('Logout ist 200', $response['status'] === 200);
-check('Logout loescht das Cookie', str_contains((string) ($response['headers']['Set-Cookie'] ?? ''), 'Max-Age=0'));
-$response = $api->dispatch('GET', '/api/collection', $admin, '', 0);
-check('alte Session ist nach dem Logout ungueltig', $response['status'] === 401);
+$response = $api->dispatch('GET', '/api/me', sso_server('admin'), '', 0);
+check('SSO-Header vom vertrauten Proxy ist 200', $response['status'] === 200);
+
+$foreign = ['HTTP_HOST' => 'ltb.test', 'REMOTE_ADDR' => '192.0.2.1']
+    + ['HTTP_X_AUTHENTIK_USERNAME' => 'admin'];
+$response = $api->dispatch('GET', '/api/me', $foreign, '', 0);
+check('SSO-Header von fremder IP ist 401', $response['status'] === 401);
+
+$ambiguous = ['HTTP_HOST' => 'ltb.test', 'REMOTE_ADDR' => '10.0.0.1']
+    + ['HTTP_X_AUTHENTIK_USERNAME' => 'admin, zoe'];
+$response = $api->dispatch('GET', '/api/me', $ambiguous, '', 0);
+check('mehrdeutiger SSO-Header ist 401', $response['status'] === 401);
+
+$empty = ['HTTP_HOST' => 'ltb.test', 'REMOTE_ADDR' => '10.0.0.1']
+    + ['HTTP_X_AUTHENTIK_USERNAME' => ''];
+$response = $api->dispatch('GET', '/api/me', $empty, '', 0);
+check('leerer SSO-Header ist 401', $response['status'] === 401);
