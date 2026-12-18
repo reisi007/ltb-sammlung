@@ -115,6 +115,7 @@ require __DIR__ . '/suites/isbn.php';
 require __DIR__ . '/suites/security.php';
 require __DIR__ . '/suites/users.php';
 require __DIR__ . '/suites/auth.php';
+require __DIR__ . '/suites/sso.php';
 
 array_map('unlink', glob($workDir . '/*') ?: []);
 rmdir($workDir);

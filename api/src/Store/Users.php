@@ -73,6 +73,34 @@ trait StoreUsers
         );
     }
 
+    /**
+     * Liefert den lokalen Benutzer zu einer per SSO bestätigten Identität und
+     * legt ihn beim ersten Login an.
+     *
+     * Das Konto bekommt einen zufälligen, nie ausgegebenen Passwort-Hash:
+     * ein Login über die lokale Login-Seite ist damit nicht möglich. Die
+     * Autorisierung (owner der Zeilen) bleibt lokal, die Authentifizierung
+     * kommt vom IdP.
+     */
+    public function ensureSsoUser(string $username): string
+    {
+        $user = $this->findUser($username);
+
+        if ($user === null) {
+            $this->createUser(
+                $username,
+                password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT)
+            );
+            $user = $this->findUser($username);
+        }
+
+        if ($user === null) {
+            throw new RuntimeException('SSO-Benutzer konnte nicht angelegt werden.');
+        }
+
+        return (string) $user['username'];
+    }
+
     public function deleteUser(string $username): bool
     {
         $this->db->beginTransaction();

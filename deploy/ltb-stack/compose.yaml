@@ -55,6 +55,10 @@ services:
       # Optionaler Katalog für GET /api/lookup. Fehlt die Datei, nutzt der
       # Lookup nur die gelernten ISBN-Zuordnungen.
       LTB_CATALOG: /srv/seed/catalog.json
+      # SSO (#41): nur setzen, wenn Caddy per forward_auth den
+      # X-Authentik-Username-Header setzt. Wert = IP/CIDR des Caddy-Containers
+      # im ltb-edge-Netz (z. B. 172.28.0.1/32). Leer/fehlend = SSO aus.
+      # LTB_SSO_TRUSTED_PROXY: 172.28.0.1/32
     volumes:
       - /home/webadmin/websites/ltb-api:/srv/api:ro
       - /home/webadmin/websites/ltb-seed:/srv/seed:ro
