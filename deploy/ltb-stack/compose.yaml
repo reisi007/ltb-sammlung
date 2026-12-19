@@ -60,8 +60,8 @@ services:
       # (gemessen: 192.168.0.3/32). Ohne diesen Wert antwortet die API mit 401.
       LTB_SSO_TRUSTED_PROXY: 192.168.0.3/32
       # Kein Auth-Fallback, nur eine Identity-Zuordnung: der bestehende
-      # owner `admin` (122 Zeilen) bleibt sichtbar, weil Authentik den
-      # Benutzer `akadmin` nennt. Ohne Zuordnung wäre die Sammlung leer.
+      # owner `admin` (122 Zeilen) bleibt sichtbar, weil der Authentik-
+      # Benutzer `opencode` heißt. Ohne Zuordnung wäre die Sammlung leer.
       LTB_SSO_OWNER_MAP: opencode=admin
     volumes:
       - /home/webadmin/websites/ltb-api:/srv/api:ro
