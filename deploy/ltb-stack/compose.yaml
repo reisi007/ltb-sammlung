@@ -62,7 +62,7 @@ services:
       # Kein Auth-Fallback, nur eine Identity-Zuordnung: der bestehende
       # owner `admin` (122 Zeilen) bleibt sichtbar, weil Authentik den
       # Benutzer `akadmin` nennt. Ohne Zuordnung wäre die Sammlung leer.
-      LTB_SSO_OWNER_MAP: akadmin=admin
+      LTB_SSO_OWNER_MAP: opencode=admin
     volumes:
       - /home/webadmin/websites/ltb-api:/srv/api:ro
       - /home/webadmin/websites/ltb-seed:/srv/seed:ro
