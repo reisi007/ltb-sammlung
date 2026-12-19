@@ -77,7 +77,7 @@ trait ApiAuth
     /**
      * Bildet einen IdP-Benutzernamen auf den lokalen owner ab.
      *
-     * `LTB_SSO_OWNER_MAP=akadmin=admin` erhält bestehende Sammlungen, wenn
+     * `LTB_SSO_OWNER_MAP=opencode=admin` erhält bestehende Sammlungen, wenn
      * der Authentik-Name anders heißt als der alte lokale Login. Ohne
      * Zuordnung bleibt der IdP-Name der owner.
      */
