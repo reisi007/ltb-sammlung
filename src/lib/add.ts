@@ -3,6 +3,9 @@
  * auswerten und Duplikate zählen. Bewusst ohne UI, damit es testbar bleibt.
  */
 import type { CollectionRow } from "./collection";
+import { splitVolumeTokens } from "./volume-tokens";
+
+export { splitVolumeTokens };
 
 /** Obergrenze pro Anlege-Vorgang; bewusst hoch, damit Bulk-Eingaben nicht brechen. */
 export const MAX_ADD_ITEMS = 200;
@@ -71,15 +74,6 @@ function toVolumeNumber(raw: string): number | null {
 }
 
 /**
- * Normalisiert Leerraum um einen Bindestrich zwischen Ziffern ("120 - 130"
- * wird "120-130"). "LTB-Nr. 219" bleibt unberührt, weil dort keine Ziffern am
- * Bindestrich stehen.
- */
-function joinRangeSeparators(text: string): string {
-  return text.replace(/(\d)\s*[-–]\s*(?=\d)/g, "$1-");
-}
-
-/**
  * Liest ein Token als einzelne Nummer oder als Range. "120-130", "120 – 130"
  * und "LTB 120-130" ergeben [120, …, 130]; alles andere ergibt `null`.
  * Absteigende Ranges ("130-120") werden bewusst nicht still getauscht.
@@ -113,17 +107,6 @@ export function extractNumbersFromToken(token: string): number[] | null {
   }
 
   return Array.from({ length: end - start + 1 }, (_, index) => start + index);
-}
-
-/**
- * Teilt eine Eingabe in Tokens für die Nummern-Erfassung. "120 - 130" bleibt
- * als Range zusammen; getrennt wird an Komma, Semikolon und Leerraum.
- */
-export function splitVolumeTokens(text: string): string[] {
-  return joinRangeSeparators(text)
-    .split(/[,;\s]+/)
-    .map((part) => part.trim())
-    .filter((part) => part !== "");
 }
 
 /**
@@ -200,10 +183,7 @@ export function parseSearchNumbers(query: string): SearchNumbers | null {
     };
   }
 
-  const parts = joinRangeSeparators(trimmed)
-    .split(/[,;\s]+/)
-    .map((part) => part.trim())
-    .filter((part) => part !== "");
+  const parts = splitVolumeTokens(trimmed);
 
   if (parts.length < 2) {
     if (parts.length === 1 && looksLikeRange(parts[0])) {

@@ -156,6 +156,16 @@ describe("splitVolumeTokens", () => {
   it("lässt Bindestriche ohne Ziffern davor und danach unberührt", () => {
     expect(splitVolumeTokens("LTB-Nr. 219")).toEqual(["LTB-Nr.", "219"]);
   });
+
+  it("führt reine Präfixe mit der nächsten Nummer zusammen", () => {
+    expect(splitVolumeTokens("LTB 219")).toEqual(["LTB 219"]);
+    expect(splitVolumeTokens("LTB 120-130, 140")).toEqual([
+      "LTB 120-130",
+      "140",
+    ]);
+    expect(splitVolumeTokens("# 219")).toEqual(["#219"]);
+    expect(splitVolumeTokens("LTB Nr. 219")).toEqual(["LTB Nr. 219"]);
+  });
 });
 
 describe("parseSearchNumbers", () => {
@@ -283,6 +293,20 @@ describe("parseSearchNumbers", () => {
     ]);
   });
 
+  it("liest Bereiche mit Leerraum, Präfix und #", () => {
+    expect(parseSearchNumbers("120 - 130")?.numbers).toHaveLength(11);
+    expect(parseSearchNumbers("LTB 120-130")?.numbers).toHaveLength(11);
+    expect(parseSearchNumbers("#120-130")?.numbers).toHaveLength(11);
+  });
+
+  it("liest ein Präfix auch neben weiteren Eingaben", () => {
+    const parsed = parseSearchNumbers("LTB 120-130, 140");
+
+    expect(parsed?.groups).toHaveLength(2);
+    expect(parsed?.numbers).toHaveLength(12);
+    expect(parsed?.tooMany).toBe(false);
+  });
+
   it("zählt eine Range als eine Eingabe neben weiteren Nummern", () => {
     const parsed = parseSearchNumbers("120-130, 135");
 
@@ -310,7 +334,8 @@ describe("parseSearchNumbers", () => {
     const parsed = parseSearchNumbers("1-200, 201-400");
 
     expect(parsed?.tooMany).toBe(true);
-    expect(parsed?.numbers.length).toBeLessThanOrEqual(MAX_ADD_ITEMS);
+    expect(parsed?.numbers).toHaveLength(MAX_ADD_ITEMS);
+    expect(parsed?.groups).toHaveLength(1);
   });
 
   it("laesst Textsuche und einzelne Nummern unangetastet", () => {

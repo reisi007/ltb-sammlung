@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useMemo } from "react";
-import { MAX_SEARCH_NUMBERS, parseSearchNumbers } from "../lib/add";
+import { MAX_ADD_ITEMS, MAX_SEARCH_NUMBERS, parseSearchNumbers } from "../lib/add";
 import {
   getCatalogEntry,
   getRowsForNumber,
@@ -238,8 +238,8 @@ export function CollectionSearch({
             {multiQuery.tooMany && (
               <p className="mt-1 text-xs opacity-70">
                 <Trans>
-                  Höchstens {MAX_SEARCH_NUMBERS} Eingaben auf einmal; weitere
-                  werden ignoriert.
+                  Höchstens {MAX_SEARCH_NUMBERS} Eingaben und {MAX_ADD_ITEMS} Nummern
+                  auf einmal; weitere werden ignoriert.
                 </Trans>
               </p>
             )}

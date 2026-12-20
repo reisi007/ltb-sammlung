@@ -309,8 +309,12 @@ msgid "Hinzufügen"
 msgstr "Add"
 
 #: src/components/CollectionSearch.tsx:240
-msgid "Höchstens {MAX_SEARCH_NUMBERS} Eingaben auf einmal; weitere werden ignoriert."
-msgstr "At most {MAX_SEARCH_NUMBERS} inputs at once; any remaining are ignored."
+#~ msgid "Höchstens {MAX_SEARCH_NUMBERS} Eingaben auf einmal; weitere werden ignoriert."
+#~ msgstr "At most {MAX_SEARCH_NUMBERS} inputs at once; any remaining are ignored."
+
+#: src/components/CollectionSearch.tsx:240
+msgid "Höchstens {MAX_SEARCH_NUMBERS} Eingaben und {MAX_ADD_ITEMS} Nummern auf einmal; weitere werden ignoriert."
+msgstr "At most {MAX_SEARCH_NUMBERS} entries and {MAX_ADD_ITEMS} numbers at once; any remaining are ignored."
 
 #: src/App.tsx:556
 #~ msgid "Höchstens {MAX_SEARCH_NUMBERS} Nummern auf einmal; weitere werden ignoriert."

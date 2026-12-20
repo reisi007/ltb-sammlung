@@ -78,8 +78,8 @@ QR-/Barcode-Scan:
   sind ungültig, statt still getauscht zu werden. Eine Range darf höchstens
   200 Bände spannen (`1-99999` ist ungültig).
 - Die Obergrenze pro Vorgang ist bewusst hoch (200) und dient nur dem Schutz
-  der API; die Suche bleibt bei drei Eingaben (eine Range zählt als eine
-  Eingabe, auch wenn sie mehrere Nummern umfasst).
+  der API; die Suche bleibt bei drei Eingaben und insgesamt 200 Nummern (eine
+  Range zählt als eine Eingabe, auch wenn sie mehrere Nummern umfasst).
 - Scan: Kamera mit `BarcodeDetector` (QR, Code 128; EAN wird gelesen) oder
   `jsQR` als Fallback. Aus dem Payload wird die Nummer gelesen; fremde Inhalte
   werden abgelehnt statt geraten. Eine gedruckte **ISBN/EAN** wird

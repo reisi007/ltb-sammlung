@@ -15,6 +15,12 @@ describe("expandRows", () => {
     expect(expandRows([row])).toEqual([row]);
   });
 
+  it("teilt eine Range mit nur einem Band auf seine Nummer", () => {
+    const rows = expandRows([createRow("120-120")]);
+
+    expect(rows.map((row) => row.value)).toEqual(["120"]);
+  });
+
   it("behält ungültige Tokens als Zeile sichtbar", () => {
     const rows = expandRows([createRow("120-122, abc")]);
 
