@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_ADD_ITEMS,
+  MAX_RANGE_SPAN,
   MAX_SEARCH_NUMBERS,
   buildAddItems,
   canonicalSeriesName,
   extractNumberFromScan,
+  extractNumbersFromToken,
   getDuplicateNumbers,
   parseSearchNumbers,
   parseVolumeInput,
   splitNumberInput,
+  splitVolumeTokens,
   toAddItems,
   validateAddNumbers,
 } from "./add";
@@ -39,6 +42,31 @@ describe("extractNumberFromScan", () => {
   });
 });
 
+describe("extractNumbersFromToken", () => {
+  it("liest Bereiche mit Bindestrich, Leerraum, Präfix und #", () => {
+    const expected = Array.from({ length: 11 }, (_, index) => 120 + index);
+
+    expect(extractNumbersFromToken("120-130")).toEqual(expected);
+    expect(extractNumbersFromToken("120 – 130")).toEqual(expected);
+    expect(extractNumbersFromToken("LTB 120-130")).toEqual(expected);
+    expect(extractNumbersFromToken("#120-130")).toEqual(expected);
+  });
+
+  it("liest weiterhin einzelne Nummern", () => {
+    expect(extractNumbersFromToken("219")).toEqual([219]);
+    expect(extractNumbersFromToken("LTB 219")).toEqual([219]);
+  });
+
+  it("lehnt absteigende, zu lange und fremde Bereiche ab", () => {
+    expect(MAX_RANGE_SPAN).toBe(MAX_ADD_ITEMS);
+    expect(extractNumbersFromToken("130-120")).toBeNull();
+    expect(extractNumbersFromToken("978-3-7704-0000-0")).toBeNull();
+    expect(extractNumbersFromToken("12-13-14")).toBeNull();
+    expect(extractNumbersFromToken("1-201")).toBeNull();
+    expect(extractNumbersFromToken("abc")).toBeNull();
+  });
+});
+
 describe("parseVolumeInput", () => {
   it("trennt mehrere Nummern an Komma, Semikolon und Leerzeichen", () => {
     expect(parseVolumeInput("12, 13;14")).toEqual([12, 13, 14]);
@@ -48,6 +76,11 @@ describe("parseVolumeInput", () => {
   it("ignoriert ungültige Teile", () => {
     expect(parseVolumeInput("12, abc, 13")).toEqual([12, 13]);
     expect(parseVolumeInput("   ")).toEqual([]);
+  });
+
+  it("expandiert Bereiche zwischen Nummern", () => {
+    expect(parseVolumeInput("12, 120-123")).toEqual([12, 120, 121, 122, 123]);
+    expect(parseVolumeInput("120 - 123")).toEqual([120, 121, 122, 123]);
   });
 });
 
@@ -110,12 +143,28 @@ describe("splitNumberInput", () => {
   });
 });
 
+describe("splitVolumeTokens", () => {
+  it("zieht Leerraum um einen Range-Bindestrich zusammen", () => {
+    expect(splitVolumeTokens("120 - 130")).toEqual(["120-130"]);
+    expect(splitVolumeTokens("12, 120 – 123; 130")).toEqual([
+      "12",
+      "120-123",
+      "130",
+    ]);
+  });
+
+  it("lässt Bindestriche ohne Ziffern davor und danach unberührt", () => {
+    expect(splitVolumeTokens("LTB-Nr. 219")).toEqual(["LTB-Nr.", "219"]);
+  });
+});
+
 describe("parseSearchNumbers", () => {
-  it("begrenzt die Suche weiterhin auf drei Nummern", () => {
+  it("begrenzt die Suche weiterhin auf drei Eingaben", () => {
     const parsed = parseSearchNumbers("1, 2, 3, 4");
 
     expect(MAX_SEARCH_NUMBERS).toBe(3);
     expect(parsed?.numbers).toEqual([1, 2, 3]);
+    expect(parsed?.groups).toHaveLength(3);
     expect(parsed?.tooMany).toBe(true);
   });
 });
@@ -174,19 +223,33 @@ describe("parseSearchNumbers", () => {
   it("erkennt zwei und drei Nummern", () => {
     expect(parseSearchNumbers("12, 13")).toEqual({
       numbers: [12, 13],
+      groups: [
+        { start: 12, end: 12, numbers: [12] },
+        { start: 13, end: 13, numbers: [13] },
+      ],
       invalid: [],
       tooMany: false,
     });
     expect(parseSearchNumbers(" 12  13,14 ")).toEqual({
       numbers: [12, 13, 14],
+      groups: [
+        { start: 12, end: 12, numbers: [12] },
+        { start: 13, end: 13, numbers: [13] },
+        { start: 14, end: 14, numbers: [14] },
+      ],
       invalid: [],
       tooMany: false,
     });
   });
 
-  it("behaelt die ersten drei Nummern und meldet zu viele", () => {
+  it("behaelt die ersten drei Eingaben und meldet zu viele", () => {
     expect(parseSearchNumbers("12, 13, 14, 15")).toEqual({
       numbers: [12, 13, 14],
+      groups: [
+        { start: 12, end: 12, numbers: [12] },
+        { start: 13, end: 13, numbers: [13] },
+        { start: 14, end: 14, numbers: [14] },
+      ],
       invalid: [],
       tooMany: true,
     });
@@ -195,9 +258,59 @@ describe("parseSearchNumbers", () => {
   it("nennt Ziffernfolgen ausserhalb des Bereichs", () => {
     expect(parseSearchNumbers("0, 12, 100000")).toEqual({
       numbers: [12],
+      groups: [{ start: 12, end: 12, numbers: [12] }],
       invalid: ["0", "100000"],
       tooMany: false,
     });
+  });
+
+  it("liest eine einzelne Range bereits als Mehrfach-Suche", () => {
+    const parsed = parseSearchNumbers("120-130");
+
+    expect(parsed?.numbers).toHaveLength(11);
+    expect(parsed?.numbers[0]).toBe(120);
+    expect(parsed?.numbers[10]).toBe(130);
+    expect(parsed?.groups).toEqual([
+      {
+        start: 120,
+        end: 130,
+        numbers: Array.from({ length: 11 }, (_, index) => 120 + index),
+      },
+    ]);
+    expect(parsed?.tooMany).toBe(false);
+    expect(parseSearchNumbers("120-120")?.groups).toEqual([
+      { start: 120, end: 120, numbers: [120] },
+    ]);
+  });
+
+  it("zählt eine Range als eine Eingabe neben weiteren Nummern", () => {
+    const parsed = parseSearchNumbers("120-130, 135");
+
+    expect(parsed?.groups).toHaveLength(2);
+    expect(parsed?.groups[1]).toEqual({
+      start: 135,
+      end: 135,
+      numbers: [135],
+    });
+    expect(parsed?.numbers).toHaveLength(12);
+    expect(parsed?.tooMany).toBe(false);
+  });
+
+  it("meldet nicht parsebare Bereiche als ungültig statt als Textsuche", () => {
+    expect(parseSearchNumbers("0-5, 12")).toEqual({
+      numbers: [12],
+      groups: [{ start: 12, end: 12, numbers: [12] }],
+      invalid: ["0-5"],
+      tooMany: false,
+    });
+    expect(parseSearchNumbers("130-120, 12")?.invalid).toEqual(["130-120"]);
+  });
+
+  it("begrenzt die Gesamtzahl der expandierten Nummern", () => {
+    const parsed = parseSearchNumbers("1-200, 201-400");
+
+    expect(parsed?.tooMany).toBe(true);
+    expect(parsed?.numbers.length).toBeLessThanOrEqual(MAX_ADD_ITEMS);
   });
 
   it("laesst Textsuche und einzelne Nummern unangetastet", () => {

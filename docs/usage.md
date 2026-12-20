@@ -15,7 +15,7 @@ Pfadsegment bestimmt den Bereich, die Query-Parameter die Auswahl:
 | `/specials` | Sonderserien |
 | `/donald-duck` | Donald Duck & Co |
 | `/panzerknacker` | Panzerknacker & Co |
-| `?q=219` | Suche nach Nummer oder Titel, auch mehrere Nummern oder Freitext |
+| `?q=219` | Suche nach Nummer oder Titel, auch mehrere Nummern, Bereiche (`120-130`) oder Freitext |
 | `?series=Young` | gewählte Sonderserie (nur in `/specials`) |
 | `?missing=1` | fehlende Nummern in der Nummern-Übersicht anzeigen |
 
@@ -68,12 +68,18 @@ Die App ist seit Version 1.0 nicht mehr nur lesend. Über **„Bände hinzufüge
 lassen sich viele Bände pro Vorgang erfassen – per Text oder per
 QR-/Barcode-Scan:
 
-- Text: eine Nummer pro Zeile (`219`, `#219`, `LTB 219`). Mehrere Nummern
-  dürfen durch Komma, Semikolon oder Zeilenumbruch getrennt eingegeben werden
-  (`219, 220, 221`); jede Nummer wird zu einer eigenen Zeile mit eigener
-  Notiz. Das gilt für die Hauptreihe und für Sonderserien.
+- Text: eine Nummer pro Zeile (`219`, `#219`, `LTB 219`) oder ein Bereich
+  (`120-130`, auch `120 - 130`, `LTB 120-130` oder `#120-130`). Mehrere
+  Nummern und Bereiche dürfen durch Komma, Semikolon oder Zeilenumbruch
+  getrennt eingegeben werden (`219, 220, 120-123`); jede Nummer wird zu einer
+  eigenen Zeile mit eigener Notiz. Das gilt für die Hauptreihe und für
+  Sonderserien.
+- Ein Bereich wird aufsteigend expandiert; absteigende Bereiche (`130-120`)
+  sind ungültig, statt still getauscht zu werden. Eine Range darf höchstens
+  200 Bände spannen (`1-99999` ist ungültig).
 - Die Obergrenze pro Vorgang ist bewusst hoch (200) und dient nur dem Schutz
-  der API; die Suche bleibt bei drei Nummern.
+  der API; die Suche bleibt bei drei Eingaben (eine Range zählt als eine
+  Eingabe, auch wenn sie mehrere Nummern umfasst).
 - Scan: Kamera mit `BarcodeDetector` (QR, Code 128; EAN wird gelesen) oder
   `jsQR` als Fallback. Aus dem Payload wird die Nummer gelesen; fremde Inhalte
   werden abgelehnt statt geraten. Eine gedruckte **ISBN/EAN** wird

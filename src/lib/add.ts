@@ -6,9 +6,14 @@ import type { CollectionRow } from "./collection";
 
 /** Obergrenze pro Anlege-Vorgang; bewusst hoch, damit Bulk-Eingaben nicht brechen. */
 export const MAX_ADD_ITEMS = 200;
-/** Die Suche bleibt bei drei Nummern, damit die Trefferleiste lesbar bleibt. */
+/** Die Suche bleibt bei drei Eingaben, damit die Trefferleiste lesbar bleibt. */
 export const MAX_SEARCH_NUMBERS = 3;
 export const MAX_VOLUME_NUMBER = 99999;
+/**
+ * Obergrenze für eine Range ("1-200"): schützt die Oberfläche davor, aus
+ * "1-99999" zehntausende Zeilen zu bauen.
+ */
+export const MAX_RANGE_SPAN = MAX_ADD_ITEMS;
 
 export type AddValidationError =
   | "empty"
@@ -66,72 +71,181 @@ function toVolumeNumber(raw: string): number | null {
 }
 
 /**
- * Parst eine Texteingabe. Kommas, Semikolons, Leerzeichen und Zeilenumbrüche
- * trennen mehrere Nummern; "LTB 219" und "#219" sind erlaubt.
+ * Normalisiert Leerraum um einen Bindestrich zwischen Ziffern ("120 - 130"
+ * wird "120-130"). "LTB-Nr. 219" bleibt unberührt, weil dort keine Ziffern am
+ * Bindestrich stehen.
  */
-export function parseVolumeInput(text: string): number[] {
-  const parts = text
+function joinRangeSeparators(text: string): string {
+  return text.replace(/(\d)\s*[-–]\s*(?=\d)/g, "$1-");
+}
+
+/**
+ * Liest ein Token als einzelne Nummer oder als Range. "120-130", "120 – 130"
+ * und "LTB 120-130" ergeben [120, …, 130]; alles andere ergibt `null`.
+ * Absteigende Ranges ("130-120") werden bewusst nicht still getauscht.
+ */
+export function extractNumbersFromToken(token: string): number[] | null {
+  const single = extractNumberFromScan(token);
+
+  if (single !== null) {
+    return [single];
+  }
+
+  const match =
+    /^(?:ltb[\s\-–]*(?:nr\.?|nummer)?[\s\-–]*)?#?(\d{1,5})\s*[-–]\s*(\d{1,5})$/i.exec(
+      token.trim(),
+    );
+
+  if (match === null) {
+    return null;
+  }
+
+  const start = toVolumeNumber(match[1]);
+  const end = toVolumeNumber(match[2]);
+
+  if (
+    start === null ||
+    end === null ||
+    start > end ||
+    end - start + 1 > MAX_RANGE_SPAN
+  ) {
+    return null;
+  }
+
+  return Array.from({ length: end - start + 1 }, (_, index) => start + index);
+}
+
+/**
+ * Teilt eine Eingabe in Tokens für die Nummern-Erfassung. "120 - 130" bleibt
+ * als Range zusammen; getrennt wird an Komma, Semikolon und Leerraum.
+ */
+export function splitVolumeTokens(text: string): string[] {
+  return joinRangeSeparators(text)
     .split(/[,;\s]+/)
     .map((part) => part.trim())
     .filter((part) => part !== "");
+}
 
+/**
+ * Parst eine Texteingabe. Kommas, Semikolons, Leerzeichen und Zeilenumbrüche
+ * trennen mehrere Nummern; "LTB 219", "#219" und Ranges ("120-130") sind
+ * erlaubt.
+ */
+export function parseVolumeInput(text: string): number[] {
   const numbers: number[] = [];
 
-  for (const part of parts) {
-    const number = extractNumberFromScan(part);
-
-    if (number !== null) {
-      numbers.push(number);
-    }
+  for (const part of splitVolumeTokens(text)) {
+    numbers.push(...(extractNumbersFromToken(part) ?? []));
   }
 
   return numbers;
 }
 
-export interface SearchNumbers {
-  /** Gueltige Nummern, hoechstens {@link MAX_SEARCH_NUMBERS}. */
+export interface SearchNumberGroup {
+  /** Erste Nummer der Eingabe. */
+  start: number;
+  /** Letzte Nummer; bei einer Einzelnummer gleich {@link start}. */
+  end: number;
+  /** Alle Nummern der Eingabe, bei einer Range expandiert. */
   numbers: number[];
+}
+
+export interface SearchNumbers {
+  /** Alle Nummern der Suche (für Filter und "Alle hinzufügen"). */
+  numbers: number[];
+  /** Eine Gruppe je Eingabe (Nummer oder Range) für die Trefferleiste. */
+  groups: SearchNumberGroup[];
   /** Ziffernfolgen ausserhalb von 1..{@link MAX_VOLUME_NUMBER}. */
   invalid: string[];
-  /** true, wenn mehr als {@link MAX_SEARCH_NUMBERS} Nummern eingegeben wurden. */
+  /** true, wenn mehr als {@link MAX_SEARCH_NUMBERS} Eingaben kamen. */
   tooMany: boolean;
 }
 
+function toSearchGroup(numbers: number[]): SearchNumberGroup {
+  return {
+    start: numbers[0],
+    end: numbers[numbers.length - 1],
+    numbers,
+  };
+}
+
+/** Zahl mit Bindestrich (auch mit Leerraum): sieht aus wie eine Range. */
+function looksLikeRange(part: string): boolean {
+  return /^\D*\d+\s*[-–]\s*\d+/.test(part);
+}
+
 /**
- * Erkennt eine Suche nach mehreren Nummern ("12, 13 14"). Nur wenn alle
- * Bestandteile Ziffern sind; sonst bleibt es eine normale Textsuche.
+ * Erkennt eine Suche nach mehreren Nummern oder Bereichen ("12, 13 14",
+ * "120-130"). Eine Range zählt als eine Eingabe; die Suche bleibt bei
+ * {@link MAX_SEARCH_NUMBERS} Eingaben und {@link MAX_ADD_ITEMS} Nummern.
+ * Nicht-numerische Teile machen daraus eine normale Textsuche (`null`).
  * Eine einzelne Nummer ist Sache der exakten Trefferleiste.
  */
 export function parseSearchNumbers(query: string): SearchNumbers | null {
-  const parts = query
-    .trim()
+  const trimmed = query.trim();
+
+  if (trimmed === "") {
+    return null;
+  }
+
+  // Eine einzelne Range ist bereits eine Mehrfach-Suche (auch "LTB 120-130").
+  const whole = extractNumbersFromToken(trimmed);
+
+  if (whole !== null && (whole.length > 1 || looksLikeRange(trimmed))) {
+    return {
+      numbers: whole,
+      groups: [toSearchGroup(whole)],
+      invalid: [],
+      tooMany: false,
+    };
+  }
+
+  const parts = joinRangeSeparators(trimmed)
     .split(/[,;\s]+/)
     .map((part) => part.trim())
     .filter((part) => part !== "");
 
   if (parts.length < 2) {
+    if (parts.length === 1 && looksLikeRange(parts[0])) {
+      return { numbers: [], groups: [], invalid: [parts[0]], tooMany: false };
+    }
+
     return null;
   }
 
-  const numbers: number[] = [];
+  const groups: SearchNumberGroup[] = [];
   const invalid: string[] = [];
+  let tooMany = false;
+  let total = 0;
 
   for (const part of parts) {
-    const number = extractNumberFromScan(part);
+    const numbers = extractNumbersFromToken(part);
 
-    if (number !== null) {
-      numbers.push(number);
-    } else if (/^\d+$/.test(part)) {
-      invalid.push(part);
-    } else {
-      return null;
+    if (numbers === null) {
+      if (/^\d+$/.test(part) || looksLikeRange(part)) {
+        invalid.push(part);
+      } else {
+        return null;
+      }
+
+      continue;
     }
+
+    if (
+      groups.length >= MAX_SEARCH_NUMBERS ||
+      total + numbers.length > MAX_ADD_ITEMS
+    ) {
+      tooMany = true;
+      continue;
+    }
+
+    groups.push(toSearchGroup(numbers));
+    total += numbers.length;
   }
 
-  const tooMany = numbers.length > MAX_SEARCH_NUMBERS;
-
   return {
-    numbers: tooMany ? numbers.slice(0, MAX_SEARCH_NUMBERS) : numbers,
+    numbers: groups.flatMap((group) => group.numbers),
+    groups,
     invalid,
     tooMany,
   };

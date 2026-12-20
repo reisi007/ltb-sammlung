@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useMemo } from "react";
 import { MAX_SEARCH_NUMBERS, parseSearchNumbers } from "../lib/add";
 import {
   getCatalogEntry,
@@ -30,6 +31,10 @@ export function CollectionSearch({
 }: CollectionSearchProps) {
   const { t } = useLingui();
   const multiQuery = parseSearchNumbers(query);
+  const ownedNumbers = useMemo(
+    () => new Set(collection.ltb.map((row) => row.number)),
+    [collection.ltb],
+  );
   const exactNumber = parseExactNumber(query);
   const exactRows =
     exactNumber === null ? [] : getRowsForNumber(collection.ltb, exactNumber);
@@ -85,7 +90,7 @@ export function CollectionSearch({
             type="search"
             className="input w-full"
             value={query}
-            placeholder={t`Nummern (bis zu 3) oder Titel suchen`}
+            placeholder={t`Nummern, Bereiche (120-130) oder Titel suchen`}
             aria-label={t`Suche`}
             onChange={(event) => onQueryChange(event.target.value)}
           />
@@ -148,31 +153,57 @@ export function CollectionSearch({
               <span className="font-semibold">
                 <Trans>Nummern</Trans>
               </span>
-              {multiQuery.numbers.map((number) => {
-                const rows = getRowsForNumber(collection.ltb, number);
-                const entry = getCatalogEntry(catalog, number);
+              {multiQuery.groups.map((group, index) => {
+                if (group.start === group.end) {
+                  const number = group.start;
+                  const rows = getRowsForNumber(collection.ltb, number);
+                  const entry = getCatalogEntry(catalog, number);
+
+                  return (
+                    <span
+                      key={`${number}-${index}`}
+                      className={
+                        rows.length > 0
+                          ? "badge badge-success badge-lg"
+                          : "badge badge-ghost badge-lg"
+                      }
+                    >
+                      Nr. {number}
+                      {entry?.title != null && (
+                        <span className="ml-1 max-w-52 truncate text-xs opacity-80">
+                          {entry.title}
+                        </span>
+                      )}
+                      <span className="ml-1 text-xs">
+                        {rows.length > 0 ? (
+                          <Trans>Habe ich ({rows.length}×)</Trans>
+                        ) : (
+                          <Trans>Habe ich: Nein</Trans>
+                        )}
+                      </span>
+                    </span>
+                  );
+                }
+
+                const total = group.numbers.length;
+                const owned = group.numbers.filter((number) =>
+                  ownedNumbers.has(number),
+                ).length;
+                const badgeClass =
+                  owned === total
+                    ? "badge badge-success badge-lg"
+                    : owned > 0
+                      ? "badge badge-warning badge-lg"
+                      : "badge badge-ghost badge-lg";
 
                 return (
                   <span
-                    key={number}
-                    className={
-                      rows.length > 0
-                        ? "badge badge-success badge-lg"
-                        : "badge badge-ghost badge-lg"
-                    }
+                    key={`${group.start}-${group.end}-${index}`}
+                    className={badgeClass}
                   >
-                    Nr. {number}
-                    {entry?.title != null && (
-                      <span className="ml-1 max-w-52 truncate text-xs opacity-80">
-                        {entry.title}
-                      </span>
-                    )}
+                    Nr. {group.start}–{group.end}
                     <span className="ml-1 text-xs">
-                      {rows.length > 0 ? (
-                        <Trans>Habe ich ({rows.length}×)</Trans>
-                      ) : (
-                        <Trans>Habe ich: Nein</Trans>
-                      )}
+                      <Trans>Habe ich: {owned} von {total}</Trans>
                     </span>
                   </span>
                 );
@@ -195,7 +226,7 @@ export function CollectionSearch({
             {multiQuery.tooMany && (
               <p className="mt-1 text-xs opacity-70">
                 <Trans>
-                  Höchstens {MAX_SEARCH_NUMBERS} Nummern auf einmal; weitere
+                  Höchstens {MAX_SEARCH_NUMBERS} Eingaben auf einmal; weitere
                   werden ignoriert.
                 </Trans>
               </p>

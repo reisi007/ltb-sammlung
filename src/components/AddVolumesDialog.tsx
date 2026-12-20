@@ -212,8 +212,9 @@ export function AddVolumesDialog({
         <p className="mt-1 mb-4 text-sm opacity-70">
           <Trans>
             Bis zu 200 Bände auf einmal. Mehrere Nummern mit Komma,
-            Semikolon oder Zeilenumbruch trennen; unbekannte Nummern und
-            doppelte Exemplare sind erlaubt.
+            Semikolon oder Zeilenumbruch trennen; Bereiche wie 120-130 werden
+            in einzelne Bände aufgeteilt. Unbekannte Nummern und doppelte
+            Exemplare sind erlaubt.
           </Trans>
         </p>
 

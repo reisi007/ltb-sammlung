@@ -58,7 +58,7 @@ export function VolumeRow({
                 ? "textarea textarea-error w-full resize-none"
                 : "textarea w-full resize-none"
             }
-            placeholder={t`z. B. 219 oder LTB 219`}
+            placeholder={t`z. B. 219, LTB 219 oder 120-130`}
             value={row.value}
             autoFocus={autoFocus}
             onChange={(event) => onValueChange(row.id, event.target.value)}

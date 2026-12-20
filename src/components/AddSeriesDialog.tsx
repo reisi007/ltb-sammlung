@@ -4,7 +4,9 @@ import {
   MAX_ADD_ITEMS,
   canonicalSeriesName,
   extractNumberFromScan,
+  extractNumbersFromToken,
   parseVolumeInput,
+  splitVolumeTokens,
   validateAddNumbers,
 } from "../lib/add";
 import type { Catalog } from "../lib/collection";
@@ -68,11 +70,9 @@ export function AddSeriesDialog({
   }, [open, initialSeries, initialNumbers, seriesNames]);
 
   const numbers = parseVolumeInput(numbersText);
-  const rawTokens = numbersText
-    .split(/[,;\s]+/)
-    .filter((token) => token !== "");
+  const rawTokens = splitVolumeTokens(numbersText);
   const invalidTokens = rawTokens.filter(
-    (token) => extractNumberFromScan(token) === null,
+    (token) => extractNumbersFromToken(token) === null,
   );
   const normalizedName = canonicalSeriesName(name, seriesNames);
 
@@ -140,7 +140,8 @@ export function AddSeriesDialog({
         <p className="mt-1 mb-4 text-sm opacity-70">
           <Trans>
             Reihe eingeben oder aus den Vorschlägen wählen und bis zu {MAX_ADD_ITEMS} Bände
-            eintragen. Bereits vorhandene Bände werden übersprungen.
+            eintragen. Bereiche wie 10-20 werden aufgeteilt; bereits vorhandene Bände
+            werden übersprungen.
           </Trans>
         </p>
 
@@ -202,15 +203,15 @@ export function AddSeriesDialog({
               <label className="flex-1">
                 <span className="label-text text-xs">
                   <Trans>
-                    Nummern (bis zu {MAX_ADD_ITEMS}; Komma, Semikolon oder
-                    Zeilenumbruch)
+                    Nummern (bis zu {MAX_ADD_ITEMS}; Komma, Semikolon,
+                    Zeilenumbruch oder Bereich)
                   </Trans>
                 </span>
                 <textarea
                   rows={1}
                   inputMode="numeric"
                   className="textarea w-full resize-none"
-                  placeholder={t`z. B. 1, 2, 3`}
+                  placeholder={t`z. B. 1, 2, 3 oder 10-20`}
                   value={numbersText}
                   onChange={(event) => setNumbersText(event.target.value)}
                 />

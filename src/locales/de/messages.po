@@ -7,30 +7,30 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: de\n"
 
-#: src/App.tsx:176
+#: src/components/AppFooter.tsx:58
 msgid "„Enthalten in“ ist eine freie Notiz pro Zeile – keine Verknüpfung."
 msgstr "„Enthalten in“ ist eine freie Notiz pro Zeile – keine Verknüpfung."
 
 #. placeholder {0}: items.length
-#: src/App.tsx:331
+#: src/components/CollectionView.tsx:173
 msgid "{0} Band hinzugefügt."
 msgstr "{0} Band hinzugefügt."
 
 #. placeholder {0}: items.length
-#: src/App.tsx:332
+#: src/components/CollectionView.tsx:174
 msgid "{0} Bände hinzugefügt."
 msgstr "{0} Bände hinzugefügt."
 
 #. placeholder {0}: result.name
 #. placeholder {1}: result.added
 #. placeholder {2}: result.skipped
-#: src/App.tsx:340
+#: src/components/CollectionView.tsx:182
 msgid "{0}: {1} Bände gespeichert, {2} bereits vorhanden."
 msgstr "{0}: {1} Bände gespeichert, {2} bereits vorhanden."
 
 #. placeholder {0}: result.name
 #. placeholder {1}: result.added
-#: src/App.tsx:341
+#: src/components/CollectionView.tsx:183
 msgid "{0}: {1} Bände gespeichert."
 msgstr "{0}: {1} Bände gespeichert."
 
@@ -67,44 +67,44 @@ msgstr "{count} Zeile"
 msgid "{count} Zeilen"
 msgstr "{count} Zeilen"
 
-#: src/components/AddSeriesDialog.tsx:288
-#: src/components/AddVolumesDialog.tsx:536
+#: src/components/AddSeriesDialog.tsx:289
+#: src/components/AddVolumesDialog.tsx:324
 #: src/components/QrScanner.tsx:193
 msgid "Abbrechen"
 msgstr "Abbrechen"
 
-#: src/App.tsx:115
+#: src/components/AppHeader.tsx:63
 msgid "Abmelden"
 msgstr "Abmelden"
 
-#: src/App.tsx:550
+#: src/components/CollectionSearch.tsx:222
 msgid "Alle hinzufügen"
 msgstr "Alle hinzufügen"
 
-#: src/App.tsx:793
+#: src/components/SpecialsPanel.tsx:150
 msgid "Band"
 msgstr "Band"
 
-#: src/App.tsx:746
+#: src/components/SpecialsPanel.tsx:106
 msgid "Band hinzufügen"
 msgstr "Band hinzufügen"
 
 #. placeholder {0}: series.name
-#: src/App.tsx:776
+#: src/components/SpecialsPanel.tsx:136
 msgid "Band zu {0} hinzufügen"
 msgstr "Band zu {0} hinzufügen"
 
-#: src/App.tsx:419
-#: src/components/AddVolumesDialog.tsx:269
+#: src/components/AddVolumesDialog.tsx:210
+#: src/components/CollectionSearch.tsx:68
 msgid "Bände hinzufügen"
 msgstr "Bände hinzufügen"
 
-#: src/components/AddSeriesDialog.tsx:260
+#: src/components/AddSeriesDialog.tsx:261
 msgid "Bekannt:"
 msgstr "Bekannt:"
 
 #. placeholder {0}: known.title
-#: src/components/AddVolumesDialog.tsx:493
+#: src/components/AddVolumesDialog/VolumeRow.tsx:136
 msgid "Bekannt: {0}"
 msgstr "Bekannt: {0}"
 
@@ -112,23 +112,27 @@ msgstr "Bekannt: {0}"
 #~ msgid "Beliebig viele Bände auf einmal. Mehrere Nummern mit Komma, Semikolon oder Zeilenumbruch trennen; unbekannte Nummern und doppelte Exemplare sind erlaubt."
 #~ msgstr "Beliebig viele Bände auf einmal. Mehrere Nummern mit Komma, Semikolon oder Zeilenumbruch trennen; unbekannte Nummern und doppelte Exemplare sind erlaubt."
 
-#: src/App.tsx:575
+#: src/components/CollectionView.tsx:203
 msgid "Bereiche"
 msgstr "Bereiche"
 
-#: src/components/AddVolumesDialog.tsx:502
+#: src/components/AddVolumesDialog/VolumeRow.tsx:145
 msgid "Bereits {owned}× vorhanden"
 msgstr "Bereits {owned}× vorhanden"
 
+#: src/components/AddVolumesDialog.tsx:213
+msgid "Bis zu 200 Bände auf einmal. Mehrere Nummern mit Komma, Semikolon oder Zeilenumbruch trennen; Bereiche wie 120-130 werden in einzelne Bände aufgeteilt. Unbekannte Nummern und doppelte Exemplare sind erlaubt."
+msgstr "Bis zu 200 Bände auf einmal. Mehrere Nummern mit Komma, Semikolon oder Zeilenumbruch trennen; Bereiche wie 120-130 werden in einzelne Bände aufgeteilt. Unbekannte Nummern und doppelte Exemplare sind erlaubt."
+
 #: src/components/AddVolumesDialog.tsx:272
-msgid "Bis zu 200 Bände auf einmal. Mehrere Nummern mit Komma, Semikolon oder Zeilenumbruch trennen; unbekannte Nummern und doppelte Exemplare sind erlaubt."
-msgstr "Bis zu 200 Bände auf einmal. Mehrere Nummern mit Komma, Semikolon oder Zeilenumbruch trennen; unbekannte Nummern und doppelte Exemplare sind erlaubt."
+#~ msgid "Bis zu 200 Bände auf einmal. Mehrere Nummern mit Komma, Semikolon oder Zeilenumbruch trennen; unbekannte Nummern und doppelte Exemplare sind erlaubt."
+#~ msgstr "Bis zu 200 Bände auf einmal. Mehrere Nummern mit Komma, Semikolon oder Zeilenumbruch trennen; unbekannte Nummern und doppelte Exemplare sind erlaubt."
 
 #: src/components/AddSeriesDialog.tsx:101
 msgid "Bitte 1 bis {MAX_ADD_ITEMS} gültige Nummern eingeben."
 msgstr "Bitte 1 bis {MAX_ADD_ITEMS} gültige Nummern eingeben."
 
-#: src/components/AddVolumesDialog.tsx:168
+#: src/components/AddVolumesDialog.tsx:109
 msgid "Bitte eine gültige LTB-Nummer eingeben."
 msgstr "Bitte eine gültige LTB-Nummer eingeben."
 
@@ -136,12 +140,12 @@ msgstr "Bitte eine gültige LTB-Nummer eingeben."
 msgid "Bitte einen Namen für die Sonderserie eingeben."
 msgstr "Bitte einen Namen für die Sonderserie eingeben."
 
-#: src/components/AddVolumesDialog.tsx:74
+#: src/components/AddVolumesDialog/ValidationMessage.tsx:11
 msgid "Bitte mindestens eine Nummer eingeben."
 msgstr "Bitte mindestens eine Nummer eingeben."
 
 #. placeholder {0}: formatDateTime(catalog.meta.syncedAt, locale)
-#: src/App.tsx:171
+#: src/components/AppFooter.tsx:53
 msgid "Cover und Titel synchronisiert: {0}"
 msgstr "Cover und Titel synchronisiert: {0}"
 
@@ -149,19 +153,19 @@ msgstr "Cover und Titel synchronisiert: {0}"
 msgid "Cover von LTB Nr. {number}"
 msgstr "Cover von LTB Nr. {number}"
 
-#: src/App.tsx:181
+#: src/components/AppFooter.tsx:63
 msgid "Cover: © Disney/Egmont. Die Rechte liegen bei den jeweiligen Rechteinhabern; Cover werden nur verlinkt, nicht gehostet."
 msgstr "Cover: © Disney/Egmont. Die Rechte liegen bei den jeweiligen Rechteinhabern; Cover werden nur verlinkt, nicht gehostet."
 
-#: src/App.tsx:1071
+#: src/App.tsx:63
 msgid "Daten konnten nicht geladen werden."
 msgstr "Daten konnten nicht geladen werden."
 
-#: src/App.tsx:1062
+#: src/App.tsx:54
 msgid "Daten werden geladen…"
 msgstr "Daten werden geladen…"
 
-#: src/App.tsx:150
+#: src/components/AppFooter.tsx:32
 msgid "Datenquellen"
 msgstr "Datenquellen"
 
@@ -169,11 +173,11 @@ msgstr "Datenquellen"
 msgid "Der Name ist länger als 60 Zeichen."
 msgstr "Der Name ist länger als 60 Zeichen."
 
-#: src/App.tsx:102
+#: src/components/AppHeader.tsx:50
 msgid "Deutsch"
 msgstr "Deutsch"
 
-#: src/components/AddVolumesDialog.tsx:351
+#: src/components/AddVolumesDialog/IsbnPrompt.tsx:52
 msgid "Die Zuordnung wird gespeichert und beim nächsten Scan wiederverwendet."
 msgstr "Die Zuordnung wird gespeichert und beim nächsten Scan wiederverwendet."
 
@@ -181,38 +185,38 @@ msgstr "Die Zuordnung wird gespeichert und beim nächsten Scan wiederverwendet."
 #~ msgid "Donald Duck"
 #~ msgstr "Donald Duck"
 
-#: src/App.tsx:311
-#: src/App.tsx:373
-#: src/App.tsx:815
+#: src/components/CollectionOverview.tsx:44
+#: src/components/CollectionView.tsx:154
+#: src/components/CollectionView.tsx:264
 msgid "Donald Duck & Co"
 msgstr "Donald Duck & Co"
 
-#: src/App.tsx:138
+#: src/components/AppFooter.tsx:20
 msgid "Duckipedia Ausgabenliste"
 msgstr "Duckipedia Ausgabenliste"
 
-#: src/App.tsx:134
+#: src/components/AppFooter.tsx:16
 msgid "Duckipedia Covergalerie"
 msgstr "Duckipedia Covergalerie"
 
-#: src/App.tsx:818
-#: src/App.tsx:841
+#: src/components/CollectionView.tsx:267
+#: src/components/CollectionView.tsx:290
 msgid "Eigene Reihe mit eigenen Nummern."
 msgstr "Eigene Reihe mit eigenen Nummern."
 
-#: src/App.tsx:676
+#: src/components/SpecialsPanel.tsx:41
 msgid "Eigene Reihen mit eigenen Nummern, getrennt von den LTB-Nummern."
 msgstr "Eigene Reihen mit eigenen Nummern, getrennt von den LTB-Nummern."
 
-#: src/components/AddVolumesDialog.tsx:80
+#: src/components/AddVolumesDialog/ValidationMessage.tsx:17
 msgid "Eine Nummer ist keine ganze Zahl."
 msgstr "Eine Nummer ist keine ganze Zahl."
 
-#: src/components/AddVolumesDialog.tsx:218
+#: src/components/AddVolumesDialog.tsx:159
 msgid "Eine Nummer konnte nicht gelesen werden."
 msgstr "Eine Nummer konnte nicht gelesen werden."
 
-#: src/App.tsx:103
+#: src/components/AppHeader.tsx:51
 msgid "Englisch"
 msgstr "Englisch"
 
@@ -220,12 +224,12 @@ msgstr "Englisch"
 msgid "Enthalten in"
 msgstr "Enthalten in"
 
-#: src/components/AddVolumesDialog.tsx:470
+#: src/components/AddVolumesDialog/VolumeRow.tsx:120
 msgid "Enthalten in (optional)"
 msgstr "Enthalten in (optional)"
 
 #: src/components/AddSeriesDialog.tsx:100
-#: src/components/AddVolumesDialog.tsx:77
+#: src/components/AddVolumesDialog/ValidationMessage.tsx:14
 msgid "Es sind höchstens {MAX_ADD_ITEMS} Bände pro Vorgang möglich."
 msgstr "Es sind höchstens {MAX_ADD_ITEMS} Bände pro Vorgang möglich."
 
@@ -233,50 +237,62 @@ msgstr "Es sind höchstens {MAX_ADD_ITEMS} Bände pro Vorgang möglich."
 msgid "Exemplar"
 msgstr "Exemplar"
 
-#: src/components/NumberGrid.tsx:34
+#: src/components/NumberGrid.tsx:36
 msgid "Fehlende anzeigen"
 msgstr "Fehlende anzeigen"
 
-#: src/components/NumberGrid.tsx:48
+#: src/components/NumberGrid.tsx:50
 msgid "fehlt"
 msgstr "fehlt"
 
 #. placeholder {0}: rows.length
-#: src/App.tsx:528
+#: src/components/CollectionSearch.tsx:179
 msgid "Habe ich ({0}×)"
 msgstr "Habe ich ({0}×)"
 
-#: src/App.tsx:474
+#: src/components/CollectionSearch.tsx:206
+msgid "Habe ich: {owned} von {total}"
+msgstr "Habe ich: {owned} von {total}"
+
+#: src/components/CollectionSearch.tsx:123
 msgid "Habe ich: Ja"
 msgstr "Habe ich: Ja"
 
-#: src/App.tsx:476
-#: src/App.tsx:530
+#: src/components/CollectionSearch.tsx:125
+#: src/components/CollectionSearch.tsx:181
 msgid "Habe ich: Nein"
 msgstr "Habe ich: Nein"
 
-#: src/App.tsx:493
-#: src/components/AddVolumesDialog.tsx:548
+#: src/components/AddVolumesDialog.tsx:336
+#: src/components/CollectionSearch.tsx:142
 msgid "Hinzufügen"
 msgstr "Hinzufügen"
 
-#: src/App.tsx:556
-msgid "Höchstens {MAX_SEARCH_NUMBERS} Nummern auf einmal; weitere werden ignoriert."
-msgstr "Höchstens {MAX_SEARCH_NUMBERS} Nummern auf einmal; weitere werden ignoriert."
+#: src/components/CollectionSearch.tsx:228
+msgid "Höchstens {MAX_SEARCH_NUMBERS} Eingaben auf einmal; weitere werden ignoriert."
+msgstr "Höchstens {MAX_SEARCH_NUMBERS} Eingaben auf einmal; weitere werden ignoriert."
 
-#: src/components/AddVolumesDialog.tsx:297
+#: src/App.tsx:556
+#~ msgid "Höchstens {MAX_SEARCH_NUMBERS} Nummern auf einmal; weitere werden ignoriert."
+#~ msgstr "Höchstens {MAX_SEARCH_NUMBERS} Nummern auf einmal; weitere werden ignoriert."
+
+#: src/components/AddVolumesDialog.tsx:239
 msgid "Im Scan war keine LTB-Nummer oder ISBN erkennbar."
 msgstr "Im Scan war keine LTB-Nummer oder ISBN erkennbar."
 
-#: src/components/AddSeriesDialog.tsx:154
+#: src/components/AddSeriesDialog.tsx:155
 msgid "Im Scan war keine Nummer erkennbar."
 msgstr "Im Scan war keine Nummer erkennbar."
 
-#: src/components/AddVolumesDialog.tsx:317
-msgid "ISBN {pendingIsbn} ist noch nicht zugeordnet. Welche LTB-Nummer ist das?"
-msgstr "ISBN {pendingIsbn} ist noch nicht zugeordnet. Welche LTB-Nummer ist das?"
+#: src/components/AddVolumesDialog/IsbnPrompt.tsx:23
+msgid "ISBN {isbn} ist noch nicht zugeordnet. Welche LTB-Nummer ist das?"
+msgstr "ISBN {isbn} ist noch nicht zugeordnet. Welche LTB-Nummer ist das?"
 
-#: src/App.tsx:609
+#: src/components/AddVolumesDialog.tsx:317
+#~ msgid "ISBN {pendingIsbn} ist noch nicht zugeordnet. Welche LTB-Nummer ist das?"
+#~ msgstr "ISBN {pendingIsbn} ist noch nicht zugeordnet. Welche LTB-Nummer ist das?"
+
+#: src/components/LtbPanel.tsx:48
 msgid "Jede Zeile ist ein eigener Eintrag. „Enthalten in“ ist eine freie Notiz, keine Verknüpfung."
 msgstr "Jede Zeile ist ein eigener Eintrag. „Enthalten in“ ist eine freie Notiz, keine Verknüpfung."
 
@@ -288,7 +304,7 @@ msgstr "Kamera nicht verfügbar."
 msgid "Kein Cover verfügbar"
 msgstr "Kein Cover verfügbar"
 
-#: src/App.tsx:187
+#: src/components/AppFooter.tsx:69
 msgid "Kein offizielles Angebot von Disney oder Egmont."
 msgstr "Kein offizielles Angebot von Disney oder Egmont."
 
@@ -300,20 +316,20 @@ msgstr "Kein Titel erfasst"
 msgid "Keine Einträge für diese Suche."
 msgstr "Keine Einträge für diese Suche."
 
-#: src/App.tsx:630
+#: src/components/LtbPanel.tsx:71
 msgid "Keine LTB-Ausgaben erfasst."
 msgstr "Keine LTB-Ausgaben erfasst."
 
-#: src/App.tsx:632
+#: src/components/LtbPanel.tsx:73
 msgid "Keine LTB-Ausgaben für „{query}“ gefunden."
 msgstr "Keine LTB-Ausgaben für „{query}“ gefunden."
 
-#: src/App.tsx:719
+#: src/components/SpecialsPanel.tsx:82
 msgid "Keine Sonderserien für diese Suche gefunden."
 msgstr "Keine Sonderserien für diese Suche gefunden."
 
-#: src/App.tsx:309
-#: src/App.tsx:351
+#: src/components/CollectionOverview.tsx:22
+#: src/components/CollectionView.tsx:152
 msgid "LTB"
 msgstr "LTB"
 
@@ -322,34 +338,34 @@ msgstr "LTB"
 msgid "LTB Nr. {0}"
 msgstr "LTB Nr. {0}"
 
-#: src/App.tsx:461
+#: src/components/CollectionSearch.tsx:110
 msgid "LTB Nr. {exactNumber}"
 msgstr "LTB Nr. {exactNumber}"
 
-#: src/App.tsx:77
+#: src/components/AppHeader.tsx:25
 msgid "LTB-Sammlung"
 msgstr "LTB-Sammlung"
 
-#: src/App.tsx:481
+#: src/components/CollectionSearch.tsx:130
 msgid "mehrfach erfasst"
 msgstr "mehrfach erfasst"
 
-#: src/App.tsx:606
+#: src/components/LtbPanel.tsx:45
 msgid "Meine LTB-Ausgaben"
 msgstr "Meine LTB-Ausgaben"
 
-#: src/App.tsx:80
+#: src/components/AppHeader.tsx:28
 msgid "Meine Lustiges-Taschenbuch-Sammlung"
 msgstr "Meine Lustiges-Taschenbuch-Sammlung"
 
 #. placeholder {0}: invalidTokens.join(", ")
 #: src/components/AddSeriesDialog.tsx:91
-#: src/components/AddSeriesDialog.tsx:273
+#: src/components/AddSeriesDialog.tsx:274
 msgid "Nicht gelesen: {0}"
 msgstr "Nicht gelesen: {0}"
 
-#: src/components/AddSeriesDialog.tsx:257
-#: src/components/AddVolumesDialog.tsx:497
+#: src/components/AddSeriesDialog.tsx:258
+#: src/components/AddVolumesDialog/VolumeRow.tsx:140
 msgid "Nicht im Katalog"
 msgstr "Nicht im Katalog"
 
@@ -366,15 +382,15 @@ msgstr "Nr. {number}"
 msgid "Nr. {number} – {title}"
 msgstr "Nr. {number} – {title}"
 
-#: src/components/AddVolumesDialog.tsx:387
+#: src/components/AddVolumesDialog/VolumeRow.tsx:51
 msgid "Nummer"
 msgstr "Nummer"
 
-#: src/components/NumberGrid.tsx:67
+#: src/components/NumberGrid.tsx:69
 msgid "Nummer {number} anzeigen"
 msgstr "Nummer {number} anzeigen"
 
-#: src/App.tsx:505
+#: src/components/CollectionSearch.tsx:154
 msgid "Nummern"
 msgstr "Nummern"
 
@@ -383,32 +399,40 @@ msgstr "Nummern"
 #~ msgstr "Nummern (bis zu {MAX_ADD_ITEMS}, durch Komma getrennt)"
 
 #: src/components/AddSeriesDialog.tsx:204
-msgid "Nummern (bis zu {MAX_ADD_ITEMS}; Komma, Semikolon oder Zeilenumbruch)"
-msgstr "Nummern (bis zu {MAX_ADD_ITEMS}; Komma, Semikolon oder Zeilenumbruch)"
+#~ msgid "Nummern (bis zu {MAX_ADD_ITEMS}; Komma, Semikolon oder Zeilenumbruch)"
+#~ msgstr "Nummern (bis zu {MAX_ADD_ITEMS}; Komma, Semikolon oder Zeilenumbruch)"
+
+#: src/components/AddSeriesDialog.tsx:205
+msgid "Nummern (bis zu {MAX_ADD_ITEMS}; Komma, Semikolon, Zeilenumbruch oder Bereich)"
+msgstr "Nummern (bis zu {MAX_ADD_ITEMS}; Komma, Semikolon, Zeilenumbruch oder Bereich)"
 
 #: src/App.tsx:444
-msgid "Nummern (bis zu 3) oder Titel suchen"
-msgstr "Nummern (bis zu 3) oder Titel suchen"
+#~ msgid "Nummern (bis zu 3) oder Titel suchen"
+#~ msgstr "Nummern (bis zu 3) oder Titel suchen"
 
-#: src/components/AddVolumesDialog.tsx:83
+#: src/components/AddVolumesDialog/ValidationMessage.tsx:20
 msgid "Nummern müssen zwischen 1 und {MAX_VOLUME_NUMBER} liegen."
 msgstr "Nummern müssen zwischen 1 und {MAX_VOLUME_NUMBER} liegen."
 
-#: src/components/NumberGrid.tsx:29
+#: src/components/NumberGrid.tsx:31
 msgid "Nummern-Übersicht"
 msgstr "Nummern-Übersicht"
 
-#: src/App.tsx:432
+#: src/components/CollectionSearch.tsx:93
+msgid "Nummern, Bereiche (120-130) oder Titel suchen"
+msgstr "Nummern, Bereiche (120-130) oder Titel suchen"
+
+#: src/components/CollectionSearch.tsx:81
 msgid "Nur Lesen"
 msgstr "Nur Lesen"
 
-#: src/App.tsx:142
+#: src/components/AppFooter.tsx:24
 msgid "Offizielle LTB-Seite"
 msgstr "Offizielle LTB-Seite"
 
-#: src/App.tsx:312
-#: src/App.tsx:384
-#: src/App.tsx:838
+#: src/components/CollectionOverview.tsx:55
+#: src/components/CollectionView.tsx:155
+#: src/components/CollectionView.tsx:287
 msgid "Panzerknacker & Co"
 msgstr "Panzerknacker & Co"
 
@@ -416,34 +440,38 @@ msgstr "Panzerknacker & Co"
 msgid "QR-Code oder Barcode in den Rahmen halten."
 msgstr "QR-Code oder Barcode in den Rahmen halten."
 
-#: src/components/AddSeriesDialog.tsx:221
-#: src/components/AddVolumesDialog.tsx:427
+#: src/components/AddSeriesDialog.tsx:222
+#: src/components/AddVolumesDialog/VolumeRow.tsx:84
 msgid "QR-Code scannen"
 msgstr "QR-Code scannen"
 
-#: src/components/AddSeriesDialog.tsx:176
+#: src/components/AddSeriesDialog.tsx:177
 msgid "Reihe"
 msgstr "Reihe"
 
 #: src/components/AddSeriesDialog.tsx:141
-msgid "Reihe eingeben oder aus den Vorschlägen wählen und bis zu {MAX_ADD_ITEMS} Bände eintragen. Bereits vorhandene Bände werden übersprungen."
-msgstr "Reihe eingeben oder aus den Vorschlägen wählen und bis zu {MAX_ADD_ITEMS} Bände eintragen. Bereits vorhandene Bände werden übersprungen."
+msgid "Reihe eingeben oder aus den Vorschlägen wählen und bis zu {MAX_ADD_ITEMS} Bände eintragen. Bereiche wie 10-20 werden aufgeteilt; bereits vorhandene Bände werden übersprungen."
+msgstr "Reihe eingeben oder aus den Vorschlägen wählen und bis zu {MAX_ADD_ITEMS} Bände eintragen. Bereiche wie 10-20 werden aufgeteilt; bereits vorhandene Bände werden übersprungen."
 
-#: src/App.tsx:691
+#: src/components/AddSeriesDialog.tsx:141
+#~ msgid "Reihe eingeben oder aus den Vorschlägen wählen und bis zu {MAX_ADD_ITEMS} Bände eintragen. Bereits vorhandene Bände werden übersprungen."
+#~ msgstr "Reihe eingeben oder aus den Vorschlägen wählen und bis zu {MAX_ADD_ITEMS} Bände eintragen. Bereits vorhandene Bände werden übersprungen."
+
+#: src/components/SpecialsPanel.tsx:53
 msgid "Reihe hinzufügen"
 msgstr "Reihe hinzufügen"
 
 #. placeholder {0}: formatDateTime(collection.meta.syncedAt, locale)
-#: src/App.tsx:166
+#: src/components/AppFooter.tsx:48
 msgid "Sammlung synchronisiert: {0}"
 msgstr "Sammlung synchronisiert: {0}"
 
-#: src/components/AddSeriesDialog.tsx:316
-#: src/components/AddVolumesDialog.tsx:555
+#: src/components/AddSeriesDialog.tsx:317
+#: src/components/AddVolumesDialog.tsx:343
 msgid "Schließen"
 msgstr "Schließen"
 
-#: src/App.tsx:424
+#: src/components/CollectionSearch.tsx:73
 msgid "Schreiben ist ohne API nicht möglich (nur Lesezugriff)."
 msgstr "Schreiben ist ohne API nicht möglich (nur Lesezugriff)."
 
@@ -451,88 +479,96 @@ msgstr "Schreiben ist ohne API nicht möglich (nur Lesezugriff)."
 msgid "Sonderserie hinzufügen"
 msgstr "Sonderserie hinzufügen"
 
-#: src/App.tsx:310
-#: src/App.tsx:362
-#: src/App.tsx:673
-#: src/App.tsx:697
+#: src/components/CollectionOverview.tsx:33
+#: src/components/CollectionView.tsx:153
+#: src/components/SpecialsPanel.tsx:38
+#: src/components/SpecialsPanel.tsx:59
 msgid "Sonderserien"
 msgstr "Sonderserien"
 
-#: src/components/AddSeriesDialog.tsx:309
+#: src/components/AddSeriesDialog.tsx:310
 msgid "Speichern"
 msgstr "Speichern"
 
-#: src/App.tsx:87
-#: src/App.tsx:93
+#: src/components/AppHeader.tsx:35
+#: src/components/AppHeader.tsx:41
 msgid "Sprache"
 msgstr "Sprache"
 
-#: src/App.tsx:400
-#: src/App.tsx:445
+#: src/components/CollectionSearch.tsx:49
+#: src/components/CollectionSearch.tsx:94
 msgid "Suche"
 msgstr "Suche"
 
-#: src/App.tsx:347
+#: src/components/CollectionOverview.tsx:18
 msgid "Überblick"
 msgstr "Überblick"
 
-#: src/App.tsx:538
+#: src/components/CollectionSearch.tsx:213
 msgid "Ungültig: {token}"
 msgstr "Ungültig: {token}"
 
-#: src/components/AddVolumesDialog.tsx:229
+#: src/components/AddVolumesDialog.tsx:170
 msgid "Ungültige Eingabe."
 msgstr "Ungültige Eingabe."
 
-#: src/components/NumberGrid.tsx:44
+#: src/components/NumberGrid.tsx:46
 msgid "vorhanden"
 msgstr "vorhanden"
 
 #. placeholder {0}: ownedNumbers.size
-#: src/components/NumberGrid.tsx:52
+#: src/components/NumberGrid.tsx:54
 msgid "vorhanden: {0} / {maxNumber}"
 msgstr "vorhanden: {0} / {maxNumber}"
 
-#: src/components/AddSeriesDialog.tsx:194
+#: src/components/AddSeriesDialog.tsx:195
 msgid "Vorschläge erscheinen beim Tippen; bekannte Kurzformen werden auf den offiziellen Namen gesetzt."
 msgstr "Vorschläge erscheinen beim Tippen; bekannte Kurzformen werden auf den offiziellen Namen gesetzt."
 
-#: src/components/AddVolumesDialog.tsx:516
+#: src/components/AddVolumesDialog.tsx:304
 msgid "Weiterer Band"
 msgstr "Weiterer Band"
 
-#: src/App.tsx:491
+#: src/components/CollectionSearch.tsx:140
 msgid "Weiteres Exemplar"
 msgstr "Weiteres Exemplar"
 
 #: src/components/AddSeriesDialog.tsx:213
-msgid "z. B. 1, 2, 3"
-msgstr "z. B. 1, 2, 3"
+#~ msgid "z. B. 1, 2, 3"
+#~ msgstr "z. B. 1, 2, 3"
 
-#: src/components/AddVolumesDialog.tsx:327
+#: src/components/AddSeriesDialog.tsx:214
+msgid "z. B. 1, 2, 3 oder 10-20"
+msgstr "z. B. 1, 2, 3 oder 10-20"
+
+#: src/components/AddVolumesDialog/IsbnPrompt.tsx:32
 msgid "z. B. 219"
 msgstr "z. B. 219"
 
 #: src/components/AddVolumesDialog.tsx:397
-msgid "z. B. 219 oder LTB 219"
-msgstr "z. B. 219 oder LTB 219"
+#~ msgid "z. B. 219 oder LTB 219"
+#~ msgstr "z. B. 219 oder LTB 219"
 
-#: src/components/AddSeriesDialog.tsx:182
+#: src/components/AddVolumesDialog/VolumeRow.tsx:61
+msgid "z. B. 219, LTB 219 oder 120-130"
+msgstr "z. B. 219, LTB 219 oder 120-130"
+
+#: src/components/AddSeriesDialog.tsx:183
 msgid "z. B. LTB Phantomias Collection"
 msgstr "z. B. LTB Phantomias Collection"
 
-#: src/components/AddVolumesDialog.tsx:477
+#: src/components/AddVolumesDialog/VolumeRow.tsx:127
 msgid "z. B. MM 4"
 msgstr "z. B. MM 4"
 
-#: src/components/AddVolumesDialog.tsx:447
+#: src/components/AddVolumesDialog/VolumeRow.tsx:101
 msgid "Zeile entfernen"
 msgstr "Zeile entfernen"
 
-#: src/components/AddVolumesDialog.tsx:347
+#: src/components/AddVolumesDialog/IsbnPrompt.tsx:48
 msgid "Zuordnen"
 msgstr "Zuordnen"
 
-#: src/App.tsx:454
+#: src/components/CollectionSearch.tsx:103
 msgid "Zurücksetzen"
 msgstr "Zurücksetzen"
