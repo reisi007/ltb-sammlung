@@ -21,6 +21,9 @@
 # Der Quellcode liegt unter /home/webadmin/websites/ltb-api (nicht im
 # Web-Root), der Seed unter /home/webadmin/websites/ltb-seed. Die Datenbank
 # lebt im Volume `ltb_ltb_data` und überlebt Deploys.
+#
+# Das bewegliche Tag `php:8.3-fpm-alpine` ist Absicht (bewusste 8.3-Updates,
+# kein Digest-Pin); bitte nicht "reproduzierbarer" pinnen.
 services:
   ltb-init:
     image: php:8.3-fpm-alpine
@@ -80,7 +83,12 @@ services:
       retries: 3
       start_period: 10s
     networks:
-      - ltb-edge
+      ltb-edge:
+        # Statische IP: Caddy (.3) spricht PHP per FastCGI an und PHP vertraut
+        # dem SSO-Header nur von Caddy (LTB_SSO_TRUSTED_PROXY). Die feste .2
+        # verhindert, dass ltb-php beim Start die Caddy-Adresse belegt.
+        # Voraussetzung: ltb-edge existiert mit dem Subnetz 192.168.0.0/20.
+        ipv4_address: 192.168.0.2
 
 volumes:
   ltb_data:
