@@ -10,6 +10,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+VERSION="$(git describe --tags --always --dirty 2>/dev/null || echo unbekannt)"
+
 REMOTE="root@reisinger.pictures:/home/webadmin/websites/ltb.all-the.rest/"
 API_REMOTE="root@reisinger.pictures:/home/webadmin/websites/ltb-api/"
 SEED_REMOTE="root@reisinger.pictures:/home/webadmin/websites/ltb-seed/"
@@ -107,6 +109,7 @@ if ! node scripts/assert-no-collection-data.mjs dist; then
   exit 1
 fi
 
+echo "Deploye $VERSION (BASE_PATH=/):"
 echo "Bereite Zielverzeichnisse auf dem Host vor ..."
 ssh $SSH_OPTS -T root@reisinger.pictures \
   "mkdir -p /home/webadmin/websites/ltb.all-the.rest /home/webadmin/websites/ltb-api /home/webadmin/websites/ltb-seed $STACK_DIR &&
@@ -115,6 +118,17 @@ ssh $SSH_OPTS -T root@reisinger.pictures \
 
 echo "Spiegle dist/ nach $REMOTE ..."
 "$RSYNC_BIN" ./dist/ "$REMOTE" "${RSYNC_FLAGS[@]}" --rsh="ssh $SSH_OPTS"
+
+# rsync kann stumm mehrere Dateien auslassen (Filter, Rechte, abgebrochener
+# Lauf). Die ausgelieferte Huelle muss byte-gleich zum lokalen Build sein,
+# sonst ist nicht belegbar, dass die aktuelle Version live ist.
+echo "Pruefe den ausgelieferten Build ..."
+if ! cmp -s <(ssh $SSH_OPTS -T root@reisinger.pictures \
+    "cat /home/webadmin/websites/ltb.all-the.rest/index.html") dist/index.html; then
+  echo "FEHLER: dist/index.html auf dem Host weicht vom lokalen Build ab." >&2
+  exit 1
+fi
+echo "Ausgelieferter Build entspricht $VERSION"
 
 echo "Spiegle die API nach $API_REMOTE ..."
 "$RSYNC_BIN" ./api/ "$API_REMOTE" --archive --delete --delete-after \
@@ -137,6 +151,22 @@ echo "Installiere den PHP-Stack und starte ihn ..."
   --archive --chmod=F644 --rsh="ssh $SSH_OPTS"
 ssh $SSH_OPTS -T root@reisinger.pictures \
   "cd $STACK_DIR && docker compose up -d --remove-orphans"
+
+# Nach up -d ist der Container noch nicht zwingend bereit; die folgenden
+# docker exec-Aufrufe wuerden sonst an einem startenden PHP scheitern.
+echo "Warte auf den gesunden PHP-Container ..."
+if ! ssh $SSH_OPTS -T root@reisinger.pictures '
+    for _ in $(seq 1 45); do
+      status="$(docker inspect ltb-php --format "{{.State.Health.Status}}" 2>/dev/null || true)"
+      [ "$status" = "healthy" ] && exit 0
+      sleep 2
+    done
+    echo "ltb-php ist nicht gesund: ${status:-unbekannt}" >&2
+    exit 1
+  '; then
+  echo "FEHLER: ltb-php wurde nach dem Start nicht gesund." >&2
+  exit 1
+fi
 
 # logrotate für /var/log/ltb-vacuum.log. Idempotent: die Datei wird bei jedem
 # Deploy neu geschrieben. Fail-closed: fehlt logrotate oder lehnt -d die
