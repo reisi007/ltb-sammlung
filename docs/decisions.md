@@ -3,7 +3,8 @@
 **Status:** Version 1.0 umgesetzt (2026-11-21). Der eigene Multi-User-Auth-
 Dienst ist mit #10 umgesetzt. Bei #11 (ISBN → LTB-Nummer) sind Lookup und
 gelernte Zuordnungen umgesetzt; für die Hauptreihe fehlt weiterhin eine
-belastbare ISBN-Quelle. Offen ist #14 (Benutzerverwaltung in der Oberfläche).
+belastbare ISBN-Quelle. Die Benutzerverwaltung in der Oberfläche (#14) ist
+umgesetzt (siehe §2).
 
 Dieses Dokument hält die dauerhaften Entscheidungen fest. Offene Arbeit steht
 als GitHub-Issue im Repository, nicht hier.
@@ -172,7 +173,6 @@ isbn_map(owner, isbn, number, created_at)
 
 ## 5. Offene Punkte (als Issues)
 
-- Benutzerverwaltung in der Oberfläche (heute CLI) — Issue #14.
 - ISBN/EAN vom Cover auf die LTB-Nummer abbilden (Scanner) — Issue #11;
   Mechanismus, `isbn_map` und `GET /api/lookup` sind umgesetzt. Eine
   belastbare ISBN-Quelle für die Hauptreihe fehlt weiterhin: Der Egmont-Shop
@@ -183,3 +183,5 @@ isbn_map(owner, isbn, number, created_at)
   daher derzeit überwiegend `null`.
 - Optional: Bearbeiten/Löschen in der Oberfläche (die API kann beides schon)
   und die Rücksynchronisation ins Google Sheet (bewusst nicht vorgesehen).
+
+Erledigt: Benutzerverwaltung in der Oberfläche (#14, siehe §2).

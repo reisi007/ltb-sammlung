@@ -101,9 +101,22 @@ try {
     check('Zoe ist nicht Admin', ($byName['zoe']['admin'] ?? null) === false);
     check(
         'Bestand von Zoe wird gezaehlt',
-        ($byName['zoe']['ltbRows'] ?? null) === 1
+        ($byName['zoe']['rows'] ?? null) === 1
             && ($byName['zoe']['series'] ?? null) === 1
             && ($byName['zoe']['isbnMappings'] ?? null) === 1
+    );
+
+    // rows zaehlt alle Sammlungsarten: der Seed von admin enthaelt neben LTB
+    // auch Donald-Duck- und Panzerknacker-Zeilen.
+    $overviewCollection = $api->dispatch('GET', '/api/collection', $admin, '', 0);
+    $adminRowKinds = count($overviewCollection['payload']['ltb'])
+        + count($overviewCollection['payload']['donaldDuck'])
+        + count($overviewCollection['payload']['panzerknacker']);
+    check(
+        'Zeilen zaehlen LTB, Donald Duck und Panzerknacker',
+        count($overviewCollection['payload']['donaldDuck']) > 0
+            && count($overviewCollection['payload']['panzerknacker']) > 0
+            && ($byName['admin']['rows'] ?? null) === $adminRowKinds
     );
     check(
         'createdAt ist gesetzt',
@@ -166,6 +179,19 @@ try {
 
     $response = $api->dispatch('DELETE', '/api/users', $zoe, $deleteBody, strlen($deleteBody));
     check('Nicht-Admin kann keinen Benutzer loeschen', $response['status'] === 403);
+
+    $foreignDelete = $admin + ['HTTP_ORIGIN' => 'https://evil.test'];
+    $response = $api->dispatch('DELETE', '/api/users', $foreignDelete, $deleteBody, strlen($deleteBody));
+    check('fremder Origin ist beim Loeschen 403', $response['status'] === 403);
+
+    // Ein zweiter konfigurierter Admin darf von einem Admin geloescht werden.
+    $admin2Body = json_encode(['username' => 'admin2']);
+    $response = $api->dispatch('POST', '/api/users', $admin, $admin2Body, strlen($admin2Body));
+    check('zweiter Admin wird angelegt', $response['status'] === 201);
+    putenv('LTB_ADMIN_USERS=admin,admin2');
+    $response = $api->dispatch('DELETE', '/api/users', $admin, $admin2Body, strlen($admin2Body));
+    check('Admin loescht einen anderen Admin', $response['status'] === 200);
+    check('geloeschter Admin ist weg', $store->findUser('admin2') === null);
 
     // Selbstloeschung: mit einem zweiten konfigurierten Admin.
     putenv('LTB_ADMIN_USERS=admin,zoe');

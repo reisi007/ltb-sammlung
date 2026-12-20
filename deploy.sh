@@ -227,6 +227,16 @@ if [[ -n "$owner_map" ]]; then
   done
 fi
 
+# Ohne LTB_ADMIN_USERS haette niemand Admin-Recht in der Oberfläche; dann
+# bliebe nur die CLI. Der Wert ist kommagetrennt und muss gesetzt sein.
+admin_users="$(ssh $SSH_OPTS -T root@reisinger.pictures \
+  "docker inspect ltb-php --format '{{range .Config.Env}}{{println .}}{{end}}' | grep '^LTB_ADMIN_USERS=' || true")"
+if [[ -z "${admin_users#LTB_ADMIN_USERS=}" ]]; then
+  echo "FEHLER: LTB_ADMIN_USERS fehlt im Container — niemand waere Admin." >&2
+  exit 1
+fi
+echo "Container: $admin_users"
+
 echo "Pruefe die SSO-Schranke ohne Cookie ..."
 response="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://ltb.all-the.rest/ || true)"
 if [[ "$response" != "302" ]]; then

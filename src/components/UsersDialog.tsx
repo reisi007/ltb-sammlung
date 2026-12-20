@@ -42,6 +42,8 @@ export function UsersDialog({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
+  /** Zeile, deren Löschen per zweitem Klick bestätigt werden muss. */
+  const [confirming, setConfirming] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -57,6 +59,7 @@ export function UsersDialog({
       setLoading(false);
       setSaving(false);
       setDeleting(null);
+      setConfirming(null);
       setError(null);
       dialog.showModal();
       loadUsers().catch(() => {
@@ -73,6 +76,7 @@ export function UsersDialog({
 
   async function loadUsers() {
     setLoading(true);
+    setConfirming(null);
     setError(null);
 
     try {
@@ -85,12 +89,15 @@ export function UsersDialog({
   }
 
   async function handleAdd() {
-    const name = username.trim();
+    // Die API normalisiert ebenfalls (trim, lowercase); so stimmt die
+    // Anzeige schon vor der Antwort.
+    const name = username.trim().toLowerCase();
 
     if (name === "") {
       return;
     }
 
+    setUsername(name);
     setSaving(true);
     setError(null);
 
@@ -116,6 +123,7 @@ export function UsersDialog({
       setError(errorMessage(deleteError));
     } finally {
       setDeleting(null);
+      setConfirming(null);
     }
   }
 
@@ -178,7 +186,7 @@ export function UsersDialog({
                   )}
                   <span className="text-xs opacity-70">
                     <Trans>
-                      {user.ltbRows} Zeilen · {user.series} Reihen ·{" "}
+                      {user.rows} Zeilen · {user.series} Reihen ·{" "}
                       {user.isbnMappings} ISBN
                     </Trans>
                   </span>
@@ -187,7 +195,11 @@ export function UsersDialog({
                   </span>
                   <button
                     type="button"
-                    className="btn btn-xs btn-error btn-outline ml-auto"
+                    className={
+                      confirming === user.username
+                        ? "btn btn-xs btn-error ml-auto"
+                        : "btn btn-xs btn-error btn-outline ml-auto"
+                    }
                     disabled={isSelf || isLastAdmin || deleting !== null}
                     title={
                       isSelf
@@ -197,6 +209,13 @@ export function UsersDialog({
                           : undefined
                     }
                     onClick={() => {
+                      // Erster Klick fragt nach, erst der zweite löscht.
+                      if (confirming !== user.username) {
+                        setConfirming(user.username);
+                        return;
+                      }
+
+                      setConfirming(null);
                       handleDelete(user.username).catch(() => {
                         // Fehler landet bereits im Dialogzustand.
                       });
@@ -208,7 +227,11 @@ export function UsersDialog({
                         aria-hidden="true"
                       />
                     )}
-                    <Trans>Löschen</Trans>
+                    {confirming === user.username ? (
+                      <Trans>Wirklich löschen?</Trans>
+                    ) : (
+                      <Trans>Löschen</Trans>
+                    )}
                   </button>
                 </li>
               );

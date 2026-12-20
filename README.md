@@ -86,8 +86,8 @@ als `__APP_VERSION__` in den Footer geschrieben.
 - **Bearbeiten/Löschen in der Oberfläche**: Die API kann `PATCH` und `DELETE`
   bereits; die UI nutzt bisher nur das Hinzufügen. Als Nächstes: Notiz ändern
   und einzelne Exemplare entfernen.
-- **Mehrere Nutzer**: `users`/`sessions` und `owner` pro Zeile sind umgesetzt
-  (#10). Offen bleibt nur eine Oberfläche für die Benutzerverwaltung; heute
-  läuft sie per CLI.
+- **Mehrere Nutzer**: Identität über Authentik-SSO, `owner` pro Zeile und die
+  Admin-Verwaltung der lokalen Benutzer in der Oberfläche sind umgesetzt
+  (#10, #14, siehe `docs/decisions.md` §2).
 - **Synchronisation**: Das Sheet bleibt Seed. Eine Rücksynchronisation der
   SQLite-Daten ins Sheet ist nicht vorgesehen.

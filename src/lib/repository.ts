@@ -41,7 +41,8 @@ export interface SeriesResult {
 export interface UserSummary {
   readonly username: string;
   readonly createdAt: string;
-  readonly ltbRows: number;
+  /** Alle Sammlungszeilen des owners (LTB, Donald Duck, Panzerknacker). */
+  readonly rows: number;
   readonly series: number;
   readonly isbnMappings: number;
   readonly admin: boolean;
@@ -129,12 +130,12 @@ function parseUserSummaries(value: unknown): UserSummary[] {
     }
 
     const item = entry as Record<string, unknown>;
-    const { username, createdAt, ltbRows, series, isbnMappings, admin } = item;
+    const { username, createdAt, rows, series, isbnMappings, admin } = item;
 
     if (
       typeof username !== "string" ||
       typeof createdAt !== "string" ||
-      typeof ltbRows !== "number" ||
+      typeof rows !== "number" ||
       typeof series !== "number" ||
       typeof isbnMappings !== "number" ||
       typeof admin !== "boolean"
@@ -142,7 +143,7 @@ function parseUserSummaries(value: unknown): UserSummary[] {
       throw new Error(`Benutzer ${index} hat ungültige Felder.`);
     }
 
-    return { username, createdAt, ltbRows, series, isbnMappings, admin };
+    return { username, createdAt, rows, series, isbnMappings, admin };
   });
 }
 

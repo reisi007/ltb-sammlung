@@ -120,7 +120,7 @@ describe("createHttpRepository", () => {
       {
         username: "admin",
         createdAt: "2026-01-01T00:00:00+00:00",
-        ltbRows: 3,
+        rows: 3,
         series: 1,
         isbnMappings: 2,
         admin: true,
