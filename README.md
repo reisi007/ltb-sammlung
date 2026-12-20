@@ -78,7 +78,7 @@ Review gehärtet.
 
 ## Version
 
-Aktuell ist **1.0.0**. Die Version steht in `package.json` und wird beim Build
+Aktuell ist **1.1.0**. Die Version steht in `package.json` und wird beim Build
 als `__APP_VERSION__` in den Footer geschrieben.
 
 ## Roadmap
