@@ -108,6 +108,61 @@ trait ApiAuth
         return $username;
     }
 
+    /**
+     * Admin-Recht kommt aus der Umgebung (`LTB_ADMIN_USERS`, kommagetrennt,
+     * exakter Vergleich). Ohne Variable ist niemand Admin; die CLI unter
+     * `api/bin/user.php` bleibt der Notausgang.
+     */
+    private function isAdmin(string $user): bool
+    {
+        return in_array($user, $this->adminUsers(), true);
+    }
+
+    /** @return list<string> */
+    private function adminUsers(): array
+    {
+        $configured = trim((string) getenv('LTB_ADMIN_USERS'));
+
+        if ($configured === '') {
+            return [];
+        }
+
+        $names = [];
+
+        foreach (explode(',', $configured) as $name) {
+            $name = trim($name);
+
+            if ($name !== '') {
+                $names[] = $name;
+            }
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    private function requireAdmin(string $user): void
+    {
+        if (!$this->isAdmin($user)) {
+            throw new ValidationError(403, 'Kein Admin-Recht.');
+        }
+    }
+
+    /**
+     * Ob nach dem Löschen von `$user` noch ein konfigurierter Admin übrig
+     * bleibt. Maßgeblich ist die Konfiguration, nicht die users-Tabelle:
+     * ein Admin ohne lokale Zeile bekommt sie beim nächsten SSO-Login.
+     */
+    private function hasOtherAdmin(string $user): bool
+    {
+        foreach ($this->adminUsers() as $admin) {
+            if ($admin !== $user) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static function addressMatches(string $address, string $rules): bool
     {
         if ($address === '') {

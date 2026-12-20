@@ -63,6 +63,10 @@ services:
       # owner `admin` (122 Zeilen) bleibt sichtbar, weil der Authentik-
       # Benutzer `opencode` heißt. Ohne Zuordnung wäre die Sammlung leer.
       LTB_SSO_OWNER_MAP: opencode=admin
+      # Admin-Recht für die Benutzerverwaltung in der Oberfläche (#14),
+      # kommagetrennte owner-Namen. Ohne Wert ist niemand Admin; dann bleibt
+      # nur die CLI (api/bin/user.php) als Notausgang.
+      LTB_ADMIN_USERS: admin
     volumes:
       - /home/webadmin/websites/ltb-api:/srv/api:ro
       - /home/webadmin/websites/ltb-seed:/srv/seed:ro

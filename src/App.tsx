@@ -24,6 +24,9 @@ export default function App({
     handleAddVolumes,
     handleAddSeries,
     handleRememberIsbn,
+    handleListUsers,
+    handleAddUser,
+    handleDeleteUser,
     handleLogout,
     handleLocaleChange,
   } = useAppState(initialLocale, fixedRepository);
@@ -89,6 +92,9 @@ export default function App({
             onAddVolumes={handleAddVolumes}
             onAddSeries={handleAddSeries}
             onRememberIsbn={handleRememberIsbn}
+            onListUsers={handleListUsers}
+            onAddUser={handleAddUser}
+            onDeleteUser={handleDeleteUser}
           />
         )}
       </main>

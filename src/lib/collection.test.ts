@@ -112,6 +112,36 @@ describe("parseCollection", () => {
       parseCollection({ ...collectionFixture, meta: { sheetId: 1 } }),
     ).toThrow(/meta\.sheetId/);
   });
+
+  it("liest user und admin aus den Metadaten der API", () => {
+    const parsed = parseCollection({
+      ...collectionFixture,
+      meta: { ...collectionFixture.meta, user: "admin", admin: true },
+    });
+
+    expect(parsed.meta.user).toBe("admin");
+    expect(parsed.meta.admin).toBe(true);
+  });
+
+  it("lässt Benutzer-Metadaten im Snapshot weg", () => {
+    expect(collection.meta.user).toBeUndefined();
+    expect(collection.meta.admin).toBeUndefined();
+  });
+
+  it("lehnt fehlerhafte Benutzer-Metadaten ab", () => {
+    expect(() =>
+      parseCollection({
+        ...collectionFixture,
+        meta: { ...collectionFixture.meta, admin: "ja" },
+      }),
+    ).toThrow(/meta\.admin/);
+    expect(() =>
+      parseCollection({
+        ...collectionFixture,
+        meta: { ...collectionFixture.meta, user: 7 },
+      }),
+    ).toThrow(/meta\.user/);
+  });
 });
 
 describe("parseCatalog", () => {

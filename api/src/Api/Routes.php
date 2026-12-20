@@ -32,18 +32,75 @@ trait ApiRoutes
         $user = $this->currentUser($server);
 
         if (($path === '/api/me' || $path === '/api/auth/me') && $method === 'GET') {
-            return self::response(200, ['user' => $user]);
+            return self::response(200, ['user' => $user, 'admin' => $this->isAdmin($user)]);
         }
 
         if ($path === '/api/auth/check' && $method === 'GET') {
-            return self::response(200, ['ok' => true, 'user' => $user]);
+            return self::response(
+                200,
+                ['ok' => true, 'user' => $user, 'admin' => $this->isAdmin($user)]
+            );
         }
 
         if ($path === '/api/collection' && $method === 'GET') {
             $collection = $this->store->collection($user);
             $collection['meta']['user'] = $user;
+            $collection['meta']['admin'] = $this->isAdmin($user);
 
             return self::response(200, $collection);
+        }
+
+        if ($path === '/api/users' && $method === 'GET') {
+            $this->requireAdmin($user);
+
+            $users = array_map(
+                fn (array $entry): array => $entry + [
+                    'admin' => $this->isAdmin($entry['username']),
+                ],
+                $this->store->userOverview()
+            );
+
+            return self::response(200, ['users' => $users]);
+        }
+
+        if ($path === '/api/users' && $method === 'POST') {
+            self::assertSameOrigin($server);
+            $this->requireAdmin($user);
+            $username = validate_username(
+                self::readJsonBody($rawBody, $contentLength)['username'] ?? null
+            );
+
+            if (!$this->store->createUser($username)) {
+                throw new ValidationError(409, 'Benutzer existiert bereits.');
+            }
+
+            return self::response(201, ['username' => $username]);
+        }
+
+        if ($path === '/api/users' && $method === 'DELETE') {
+            self::assertSameOrigin($server);
+            $this->requireAdmin($user);
+            $username = validate_username(
+                self::readJsonBody($rawBody, $contentLength)['username'] ?? null
+            );
+
+            if ($this->store->findUser($username) === null) {
+                throw new ValidationError(404, 'Benutzer nicht gefunden.');
+            }
+
+            if ($this->isAdmin($username) && !$this->hasOtherAdmin($username)) {
+                throw new ValidationError(409, 'Der letzte Admin kann nicht gelöscht werden.');
+            }
+
+            if ($username === $user) {
+                throw new ValidationError(409, 'Der eigene Account kann nicht gelöscht werden.');
+            }
+
+            // Nur die users-Zeile entfernen: Sammlungsdaten bleiben dem owner
+            // erhalten und werden beim nächsten SSO-Login wieder sichtbar.
+            $this->store->deleteUser($username);
+
+            return self::response(200, ['ok' => true]);
         }
 
         if ($path === '/api/lookup' && $method === 'GET') {

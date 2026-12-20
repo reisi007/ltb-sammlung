@@ -18,6 +18,8 @@ interface CollectionSearchProps {
   feedback: string | null;
   onQueryChange: (query: string) => void;
   onOpenAddDialog: (numbers?: readonly number[]) => void;
+  /** Nur für Admins gesetzt: öffnet die Benutzerverwaltung. */
+  onManageUsers?: () => void;
 }
 
 export function CollectionSearch({
@@ -28,6 +30,7 @@ export function CollectionSearch({
   feedback,
   onQueryChange,
   onOpenAddDialog,
+  onManageUsers,
 }: CollectionSearchProps) {
   const { t } = useLingui();
   const multiQuery = parseSearchNumbers(query);
@@ -49,6 +52,15 @@ export function CollectionSearch({
             <Trans>Suche</Trans>
           </h2>
           <div className="flex flex-wrap gap-2">
+            {onManageUsers !== undefined && (
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={onManageUsers}
+              >
+                <Trans>Benutzer</Trans>
+              </button>
+            )}
             {canWrite ? (
               <button
                 type="button"

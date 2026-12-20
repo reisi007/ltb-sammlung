@@ -93,6 +93,18 @@ isbn_map(owner, isbn, number, created_at)
 - Lokale Accounts und die Login-Seite bleiben als Rollback-Fallback
   erhalten, bis die SSO-Schranke produktiv bestätigt ist.
 
+### Benutzerverwaltung in der Oberfläche (Issue #14)
+
+- Admin-Recht kommt aus `LTB_ADMIN_USERS` (kommagetrennte owner-Namen,
+  exakter Vergleich). Ohne Variable ist niemand Admin; die CLI
+  `api/bin/user.php` bleibt der Notausgang. Das Deploy setzt
+  `LTB_ADMIN_USERS: admin`.
+- Admins sehen unter „Benutzer“ die lokalen owner mit Bestand (LTB-Zeilen,
+  Sonderserien, ISBN-Zuordnungen) und können owner anlegen und löschen.
+- Der eigene Account und der letzte konfigurierte Admin sind nicht löschbar
+  (409). Löschen entfernt nur die users-Zeile: Sammlungsdaten bleiben und
+  werden beim nächsten SSO-Login desselben owners wieder sichtbar.
+
 ## 3. Cover
 
 - **Hauptreihe:** Duckipedia-Thumbnails (240 px) primär; die offizielle

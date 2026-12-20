@@ -7,6 +7,7 @@ import {
   loadInitialData,
   type CollectionRepository,
   type SeriesResult,
+  type UserSummary,
 } from "./repository";
 import {
   buildViewPath,
@@ -180,6 +181,54 @@ export function useAppState(
     );
   }
 
+  async function handleListUsers(): Promise<UserSummary[]> {
+    if (loadState.status !== "ready") {
+      throw new Error("Daten sind noch nicht geladen.");
+    }
+
+    const { repository } = loadState;
+
+    if (!isWritableRepository(repository)) {
+      throw new Error("Schreiben ist ohne API nicht möglich.");
+    }
+
+    return repository.listUsers();
+  }
+
+  async function handleAddUser(username: string): Promise<void> {
+    if (loadState.status !== "ready") {
+      throw new Error("Daten sind noch nicht geladen.");
+    }
+
+    const { repository } = loadState;
+
+    if (!isWritableRepository(repository)) {
+      throw new Error("Schreiben ist ohne API nicht möglich.");
+    }
+
+    await repository.createUser(username);
+  }
+
+  async function handleDeleteUser(username: string): Promise<void> {
+    if (loadState.status !== "ready") {
+      throw new Error("Daten sind noch nicht geladen.");
+    }
+
+    const { repository } = loadState;
+
+    if (!isWritableRepository(repository)) {
+      throw new Error("Schreiben ist ohne API nicht möglich.");
+    }
+
+    await repository.deleteUser(username);
+    // Nach dem Löschen neu laden: die users-Liste ändert sich, meta bleibt.
+    const collection = await repository.load();
+
+    setLoadState((current) =>
+      current.status === "ready" ? { ...current, collection } : current,
+    );
+  }
+
   async function handleLogout() {
     // Es gibt keine lokale Session mehr: der Outpost beendet die
     // Authentik-Session und leitet zurück.
@@ -212,6 +261,9 @@ export function useAppState(
     handleAddVolumes,
     handleAddSeries,
     handleRememberIsbn,
+    handleListUsers,
+    handleAddUser,
+    handleDeleteUser,
     handleLogout,
     handleLocaleChange,
   };

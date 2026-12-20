@@ -10,6 +10,10 @@ export interface CollectionMeta {
   sheetId: string;
   sheetUrl: string;
   syncedAt: string;
+  /** Lokaler owner der Anfrage. Setzt die API; der Snapshot kennt ihn nicht. */
+  user?: string | null;
+  /** Admin-Recht des Benutzers. Setzt die API; der Snapshot kennt es nicht. */
+  admin?: boolean;
 }
 
 export interface CollectionRow {

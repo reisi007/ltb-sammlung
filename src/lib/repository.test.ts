@@ -115,6 +115,64 @@ describe("createHttpRepository", () => {
     ).rejects.toThrow(/1 bis 3 Bände/);
   });
 
+  it("listet Benutzer über /api/users", async () => {
+    const users = [
+      {
+        username: "admin",
+        createdAt: "2026-01-01T00:00:00+00:00",
+        ltbRows: 3,
+        series: 1,
+        isbnMappings: 2,
+        admin: true,
+      },
+    ];
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ users }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(createHttpRepository().listUsers()).resolves.toEqual(users);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/users");
+  });
+
+  it("legt Benutzer an und löscht sie über /api/users", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(() => Promise.resolve(jsonResponse({ ok: true })));
+    vi.stubGlobal("fetch", fetchMock);
+    const repository = createHttpRepository();
+
+    await repository.createUser("max");
+    await repository.deleteUser("max");
+
+    const [createPath, createInit] = fetchMock.mock.calls[0] as [
+      string,
+      RequestInit,
+    ];
+
+    expect(createPath).toBe("/api/users");
+    expect(createInit.method).toBe("POST");
+    expect(JSON.parse(String(createInit.body))).toEqual({ username: "max" });
+
+    const [deletePath, deleteInit] = fetchMock.mock.calls[1] as [
+      string,
+      RequestInit,
+    ];
+
+    expect(deletePath).toBe("/api/users");
+    expect(deleteInit.method).toBe("DELETE");
+    expect(JSON.parse(String(deleteInit.body))).toEqual({ username: "max" });
+  });
+
+  it("lehnt eine kaputte Benutzerliste ab", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(jsonResponse({ users: [{ username: 7 }] })),
+    );
+
+    await expect(createHttpRepository().listUsers()).rejects.toThrow(
+      /Benutzer 0/,
+    );
+  });
+
   it("meldet den HTTP-Status, wenn die Antwort kein JSON ist", async () => {
     vi.stubGlobal(
       "fetch",

@@ -37,6 +37,16 @@ export interface SeriesResult {
   readonly skipped: number;
 }
 
+/** Ein lokaler owner mit Bestand, wie ihn die Admin-Ansicht zeigt. */
+export interface UserSummary {
+  readonly username: string;
+  readonly createdAt: string;
+  readonly ltbRows: number;
+  readonly series: number;
+  readonly isbnMappings: number;
+  readonly admin: boolean;
+}
+
 export interface WritableCollectionRepository extends CollectionRepository {
   readonly capabilities: {
     readonly write: true;
@@ -47,6 +57,9 @@ export interface WritableCollectionRepository extends CollectionRepository {
   addSeries(name: string, numbers: readonly number[]): Promise<SeriesResult>;
   addSeriesNumbers(name: string, numbers: readonly number[]): Promise<SeriesResult>;
   rememberIsbn(isbn: string, number: number): Promise<void>;
+  listUsers(): Promise<UserSummary[]>;
+  createUser(username: string): Promise<void>;
+  deleteUser(username: string): Promise<void>;
 }
 
 export function isWritableRepository(
@@ -100,6 +113,39 @@ async function requestJson(
   return response.json();
 }
 
+function parseUserSummaries(value: unknown): UserSummary[] {
+  const users =
+    typeof value === "object" && value !== null && !Array.isArray(value)
+      ? (value as Record<string, unknown>).users
+      : undefined;
+
+  if (!Array.isArray(users)) {
+    throw new Error("Antwort der Benutzerliste enthält keine users-Liste.");
+  }
+
+  return users.map((entry, index) => {
+    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
+      throw new Error(`Benutzer ${index} ist kein Objekt.`);
+    }
+
+    const item = entry as Record<string, unknown>;
+    const { username, createdAt, ltbRows, series, isbnMappings, admin } = item;
+
+    if (
+      typeof username !== "string" ||
+      typeof createdAt !== "string" ||
+      typeof ltbRows !== "number" ||
+      typeof series !== "number" ||
+      typeof isbnMappings !== "number" ||
+      typeof admin !== "boolean"
+    ) {
+      throw new Error(`Benutzer ${index} hat ungültige Felder.`);
+    }
+
+    return { username, createdAt, ltbRows, series, isbnMappings, admin };
+  });
+}
+
 export function createHttpRepository(baseUrl = ""): WritableCollectionRepository {
   return {
     id: "http",
@@ -149,6 +195,21 @@ export function createHttpRepository(baseUrl = ""): WritableCollectionRepository
       await requestJson(`${baseUrl}/api/isbn`, {
         method: "PUT",
         body: JSON.stringify({ isbn, number }),
+      });
+    },
+    async listUsers() {
+      return parseUserSummaries(await requestJson(`${baseUrl}/api/users`));
+    },
+    async createUser(username) {
+      await requestJson(`${baseUrl}/api/users`, {
+        method: "POST",
+        body: JSON.stringify({ username }),
+      });
+    },
+    async deleteUser(username) {
+      await requestJson(`${baseUrl}/api/users`, {
+        method: "DELETE",
+        body: JSON.stringify({ username }),
       });
     },
     async addSeriesNumbers(name, numbers) {

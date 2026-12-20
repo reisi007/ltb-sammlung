@@ -11,8 +11,11 @@ declare(strict_types=1);
  * nicht direkt aus dem Internet.
  *
  * Routen:
- *   GET    /api/me           SSO-Benutzer lesen
- *   GET    /api/collection   Sammlung lesen
+ *   GET    /api/me           SSO-Benutzer und Admin-Recht lesen
+ *   GET    /api/collection   Sammlung lesen (meta.user/admin)
+ *   GET    /api/users        lokale Benutzer mit Bestand auflisten (Admin)
+ *   POST   /api/users        lokalen Benutzer anlegen (Admin)
+ *   DELETE /api/users        lokalen Benutzer loeschen, Daten bleiben (Admin)
  *   POST   /api/ltb          bis zu 200 LTB-Zeilen anlegen (Duplikate erlaubt)
  *   POST   /api/series       Sonderserie anlegen (optional mit bis zu 200 Bänden)
  *   POST   /api/series/volume  Bände zu einer Sonderserie hinzufügen

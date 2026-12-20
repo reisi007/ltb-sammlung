@@ -29,12 +29,30 @@ function requireString(value: unknown, field: string): string {
 
 function parseCollectionMeta(value: unknown): CollectionMeta {
   const meta = requireRecord(value, "meta");
-
-  return {
+  const parsed: CollectionMeta = {
     sheetId: requireString(meta.sheetId, "meta.sheetId"),
     sheetUrl: requireString(meta.sheetUrl, "meta.sheetUrl"),
     syncedAt: requireString(meta.syncedAt, "meta.syncedAt"),
   };
+
+  // user/admin setzt nur die API; ältere Snapshots lassen die Felder weg.
+  if (meta.user !== undefined) {
+    if (meta.user !== null && typeof meta.user !== "string") {
+      throw new Error("Datenfeld „meta.user“ ist weder Text noch null.");
+    }
+
+    parsed.user = meta.user;
+  }
+
+  if (meta.admin !== undefined) {
+    if (typeof meta.admin !== "boolean") {
+      throw new Error("Datenfeld „meta.admin“ ist kein Wahrheitswert.");
+    }
+
+    parsed.admin = meta.admin;
+  }
+
+  return parsed;
 }
 
 function parseRows(value: unknown, field: string): CollectionRow[] {

@@ -7,6 +7,7 @@ import { CollectionSearch } from "./CollectionSearch";
 import { LtbPanel } from "./LtbPanel";
 import { RowList } from "./RowList";
 import { SpecialsPanel } from "./SpecialsPanel";
+import { UsersDialog } from "./UsersDialog";
 import { parseSearchNumbers, type AddItem } from "../lib/add";
 import {
   getCatalogEntry,
@@ -16,7 +17,7 @@ import {
   type Catalog,
   type Collection,
 } from "../lib/collection";
-import type { SeriesResult } from "../lib/repository";
+import type { SeriesResult, UserSummary } from "../lib/repository";
 import type { TabId } from "../lib/url-state";
 import type { Locale } from "../i18n";
 
@@ -40,6 +41,9 @@ interface CollectionViewProps {
     numbers: readonly number[],
   ) => Promise<SeriesResult>;
   onRememberIsbn: (isbn: string, number: number) => Promise<void>;
+  onListUsers: () => Promise<UserSummary[]>;
+  onAddUser: (username: string) => Promise<void>;
+  onDeleteUser: (username: string) => Promise<void>;
 }
 
 export function CollectionView({
@@ -59,6 +63,9 @@ export function CollectionView({
   onAddVolumes,
   onAddSeries,
   onRememberIsbn,
+  onListUsers,
+  onAddUser,
+  onDeleteUser,
 }: CollectionViewProps) {
   const { t } = useLingui();
   const stats = getStats(collection);
@@ -75,6 +82,7 @@ export function CollectionView({
       : Math.min(stats.maxLtbNumber, 999);
   const [addOpen, setAddOpen] = useState(false);
   const [addNumbers, setAddNumbers] = useState<readonly number[] | undefined>();
+  const [usersOpen, setUsersOpen] = useState(false);
   const [seriesDialog, setSeriesDialog] = useState<{
     series?: string;
     numbers?: readonly number[];
@@ -196,6 +204,11 @@ export function CollectionView({
         feedback={feedback}
         onQueryChange={onQueryChange}
         onOpenAddDialog={openAddDialog}
+        onManageUsers={
+          collection.meta.admin === true
+            ? () => setUsersOpen(true)
+            : undefined
+        }
       />
 
       <div
@@ -323,6 +336,16 @@ export function CollectionView({
         initialNumbers={seriesDialog?.numbers}
         onClose={() => setSeriesDialog(null)}
         onAdd={handleAddSeries}
+      />
+
+      <UsersDialog
+        open={usersOpen}
+        locale={locale}
+        currentUser={collection.meta.user ?? null}
+        onClose={() => setUsersOpen(false)}
+        onList={onListUsers}
+        onAdd={onAddUser}
+        onDelete={onDeleteUser}
       />
     </div>
   );

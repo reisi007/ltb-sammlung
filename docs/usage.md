@@ -104,9 +104,9 @@ Technik:
   über `POST/PATCH/DELETE /api/ltb`.
 - **API**: `api/index.php` (PHP 8, PDO/SQLite). Routen:
   `GET /api/collection`, `POST /api/ltb` (bis zu 200 Zeilen), `PATCH /api/ltb`,
-  `DELETE /api/ltb`, `GET /api/lookup?isbn=…`, `GET /api/health`. Duplikate
-  werden über `{ number, occurrence }` adressiert (0 = erste Zeile mit dieser
-  Nummer).
+  `DELETE /api/ltb`, `GET /api/lookup?isbn=…`, `GET /api/health` sowie
+  `GET/POST/DELETE /api/users` (nur Admin). Duplikate werden über
+  `{ number, occurrence }` adressiert (0 = erste Zeile mit dieser Nummer).
 - **ISBN-Lookup**: `GET /api/lookup?isbn=…` ist wie die Datenrouten
   auth-geschützt und prüft zuerst die gelernte Zuordnung des Benutzers, dann
   `catalog.entries[].isbn`. Treffer liefern
@@ -115,10 +115,13 @@ Technik:
   (Standard `/srv/seed/catalog.json`); fehlt die Datei, antwortet der Lookup
   nur anhand von `isbnMap`. Der Deploy spiegelt `src/data/catalog.json` mit,
   wenn die Datei lokal vorhanden ist.
-- **Auth**: Benutzer und Sessions liegen in SQLite (`users`, `sessions`); die
-  API antwortet ohne gültiges Session-Cookie mit 401. Jede Zeile, jede Reihe
-  und jede ISBN-Zuordnung gehört einem Benutzer (`owner`). Benutzerverwaltung
-  per CLI: `docker exec -i ltb-php php /srv/api/bin/user.php add <name>`.
+- **Auth**: Die Identität kommt über Authentik-SSO (Header von Caddy); ohne
+  gültige Identität antwortet die API mit 401. Jede Zeile, jede Reihe und
+  jede ISBN-Zuordnung gehört einem Benutzer (`owner`), der beim ersten Login
+  lokal in `users` angelegt wird. Admin-Recht in der Oberfläche vergibt
+  `LTB_ADMIN_USERS` (siehe [Benutzerverwaltung](#benutzerverwaltung)); der
+  Notausgang bleibt die CLI:
+  `docker exec -i ltb-php php /srv/api/bin/user.php add <name>`.
   Der PHP-Container hängt nur im dedizierten Docker-Netz `ltb-edge` (neben
   Caddy keine weiteren Teilnehmer). Das externe Netz muss auf dem Host vor
   dem Deploy angelegt sein: `docker network create ltb-edge`.
@@ -158,6 +161,24 @@ Technik:
   PHP-Stack per `docker compose up -d`. Voraussetzung ist das externe Netz
   `ltb-edge`; der Caddy-Stack muss daran angebunden sein (siehe
   `reisi007/caddyfile`, `deployment/docker-compose.yml`).
+
+## Benutzerverwaltung
+
+Die Anmeldung läuft über Authentik (SSO); lokal gibt es pro Person nur eine
+Zeile in `users` ohne Passwort. Sie ist der `owner` für Zeilen,
+Sonderserien und ISBN-Zuordnungen. Wer Admin ist, bestimmt
+`LTB_ADMIN_USERS` im PHP-Container: kommagetrennte `owner`-Namen, exakter
+Vergleich. Ohne die Variable ist niemand Admin.
+
+Admins sehen im Bereich **Suche** die Schaltfläche **Benutzer**. Der Dialog
+listet alle lokalen `owner` mit Anlagedatum und Bestand (Zeilen, Reihen,
+ISBN-Zuordnungen), markiert Admins und kann Benutzer anlegen und löschen.
+Der eigene Account und der letzte konfigurierte Admin sind gesperrt (409).
+
+Löschen entfernt nur die `users`-Zeile: Die Sammlungsdaten bleiben dem
+`owner` erhalten und erscheinen beim nächsten SSO-Login wieder. Ohne
+Admin-Recht bleibt die CLI als Notausgang, z. B.
+`docker exec -i ltb-php php /srv/api/bin/user.php list`.
 
 ## Internationalisierung
 
