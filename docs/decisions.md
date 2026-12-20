@@ -90,6 +90,10 @@ isbn_map(owner, isbn, number, created_at)
   Autorisierung bleibt lokal über `owner`.
 - Der Authentik-Benutzername muss zu `[a-z0-9._-]{1,40}` passen; andere
   Namen werden abgelehnt (401, Log-Eintrag) statt still umgeschrieben.
+- Die stabile Authentik-UID (`X-Authentik-Uid`) wird am lokalen Benutzer
+  gespeichert: benennt sich jemand im IdP um, bleibt der `owner` und damit
+  die Sammlung erhalten. Eine explizite `LTB_SSO_OWNER_MAP`-Zuordnung hat
+  Vorrang (Notausgang für Umzüge).
 - Login-Seite und Sessions sind mit #43 entfernt. Ein Rollback heißt:
   vorherigen Stand erneut deployen und ggf. das Caddy-Fragment zurücknehmen.
 

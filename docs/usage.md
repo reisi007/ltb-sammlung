@@ -119,13 +119,17 @@ Technik:
 - **Auth**: Die Identität kommt über Authentik-SSO (Header von Caddy); ohne
   gültige Identität antwortet die API mit 401. Jede Zeile, jede Reihe und
   jede ISBN-Zuordnung gehört einem Benutzer (`owner`), der beim ersten Login
-  lokal in `users` angelegt wird. Admin-Recht in der Oberfläche vergibt
+  lokal in `users` angelegt wird. Die Authentik-UID wird dort vermerkt, damit
+  eine Umbenennung im IdP die Sammlung nicht verliert. Admin-Recht in der Oberfläche vergibt
   `LTB_ADMIN_USERS` (siehe [Benutzerverwaltung](#benutzerverwaltung)); der
   Notausgang bleibt die CLI:
   `docker exec -i ltb-php php /srv/api/bin/user.php add <name>`.
   Der PHP-Container hängt nur im dedizierten Docker-Netz `ltb-edge` (neben
   Caddy keine weiteren Teilnehmer). Das externe Netz muss auf dem Host vor
-  dem Deploy angelegt sein: `docker network create ltb-edge`.
+  dem Deploy mit festem Subnetz angelegt sein:
+  `docker network create --subnet 192.168.0.0/20 ltb-edge`. Caddy (`…0.3`)
+  und `ltb-php` (`…0.2`) haben dort statische Adressen; ohne dieses Subnetz
+  starten beide Stacks nicht.
 - **CSRF**: Origin-Prüfung gegen den eigenen Host bei schreibenden Requests
   (es gibt kein Session-Cookie mehr).
 - **Datenbank**: SQLite im Volume `ltb_ltb_data` (Host:

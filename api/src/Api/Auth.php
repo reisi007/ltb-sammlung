@@ -71,7 +71,32 @@ trait ApiAuth
             return null;
         }
 
-        return $this->store->ensureSsoUser($this->ssoOwner($username));
+        $mapped = $this->ssoOwner($username);
+
+        return $this->store->ownerForSso(
+            $this->externalSub($server),
+            $mapped ?? $username,
+            $mapped !== null
+        );
+    }
+
+    /**
+     * Stabile IdP-UID aus dem Header. Sie ist nur ein Zuordnungsschluessel,
+     * keine Authentifizierung: ohne vertrauenswuerdige REMOTE_ADDR wird sie
+     * gar nicht erst gelesen. Ein ungueltiger oder mehrdeutiger Wert wird
+     * ignoriert, dann entscheidet der Benutzername.
+     *
+     * @param array<string, mixed> $server
+     */
+    private function externalSub(array $server): ?string
+    {
+        $raw = $server['HTTP_X_AUTHENTIK_UID'] ?? null;
+
+        if (!is_string($raw) || preg_match('/^[A-Za-z0-9._:@-]{1,128}\z/', $raw) !== 1) {
+            return null;
+        }
+
+        return $raw;
     }
 
     /**
@@ -79,14 +104,17 @@ trait ApiAuth
      *
      * `LTB_SSO_OWNER_MAP=opencode=admin` erhält bestehende Sammlungen, wenn
      * der Authentik-Name anders heißt als der alte lokale Login. Ohne
-     * Zuordnung bleibt der IdP-Name der owner.
+     * Zuordnung entscheidet die stabile UID (siehe `externalSub`), sonst der
+     * IdP-Name.
+     *
+     * @return string|null der konfigurierte owner oder null ohne Zuordnung
      */
-    private function ssoOwner(string $username): string
+    private function ssoOwner(string $username): ?string
     {
         $map = trim((string) getenv('LTB_SSO_OWNER_MAP'));
 
         if ($map === '') {
-            return $username;
+            return null;
         }
 
         foreach (explode(',', $map) as $pair) {
@@ -101,11 +129,11 @@ trait ApiAuth
             } catch (ValidationError $error) {
                 error_log('ltb-api: ungueltige SSO-owner-Zuordnung abgelehnt');
 
-                return $username;
+                return null;
             }
         }
 
-        return $username;
+        return null;
     }
 
     /**

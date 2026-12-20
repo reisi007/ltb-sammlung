@@ -48,6 +48,41 @@ try {
     check('owner-Zuordnung sieht die bestehende Sammlung', count($response['payload']['ltb']) > 0);
     putenv('LTB_SSO_OWNER_MAP');
 
+    // Stabile Identitaet: die UID des IdP ueberlebt eine Umbenennung.
+    $uid = str_repeat('a', 64);
+    $uidServer = ['HTTP_HOST' => 'ltb.test', 'REMOTE_ADDR' => '172.28.0.5']
+        + ['HTTP_X_AUTHENTIK_USERNAME' => 'zoe', 'HTTP_X_AUTHENTIK_UID' => $uid];
+    $response = $api->dispatch('GET', '/api/me', $uidServer, '', 0);
+    check('UID-Login ist 200', $response['status'] === 200);
+    check('UID-Benutzer wird angelegt', $store->findUser('zoe') !== null);
+
+    $renamed = $uidServer;
+    $renamed['HTTP_X_AUTHENTIK_USERNAME'] = 'zoe-neu';
+    $response = $api->dispatch('GET', '/api/me', $renamed, '', 0);
+    check(
+        'UID haelt den owner nach der Umbenennung',
+        ($response['payload']['user'] ?? null) === 'zoe'
+    );
+    check('umbenannter Name legt keinen zweiten Benutzer an', $store->findUser('zoe-neu') === null);
+
+    // Eine ungueltige UID wird ignoriert; dann entscheidet der Name.
+    $badUid = $renamed;
+    $badUid['HTTP_X_AUTHENTIK_UID'] = 'zoe, admin';
+    $response = $api->dispatch('GET', '/api/me', $badUid, '', 0);
+    check(
+        'ungueltige UID faellt auf den Namen zurueck',
+        ($response['payload']['user'] ?? null) === 'zoe-neu'
+    );
+
+    // Eine explizite Zuordnung gewinnt weiterhin gegen die UID.
+    putenv('LTB_SSO_OWNER_MAP=zoe=admin');
+    $response = $api->dispatch('GET', '/api/me', $uidServer, '', 0);
+    check(
+        'owner-Zuordnung hat Vorrang vor der UID',
+        ($response['payload']['user'] ?? null) === 'admin'
+    );
+    putenv('LTB_SSO_OWNER_MAP');
+
     $duplicate = ['HTTP_HOST' => 'ltb.test', 'REMOTE_ADDR' => '172.28.0.5']
         + ['HTTP_X_AUTHENTIK_USERNAME' => 'florian, admin'];
     $response = $api->dispatch('GET', '/api/me', $duplicate, '', 0);

@@ -101,6 +101,43 @@ trait StoreUsers
         return $username;
     }
 
+    /**
+     * Liefert den lokalen owner zu einer SSO-Identitaet.
+     *
+     * `$externalSub` ist die stabile UID des IdP. Sie hat Vorrang vor dem
+     * Benutzernamen, damit eine Umbenennung in Authentik die Sammlung nicht
+     * verliert. Eine explizite owner-Zuordnung (`$explicit`) gewinnt bewusst
+     * dagegen: sie ist der konfigurierte Notausgang fuer Umzuege.
+     *
+     * Beim ersten Kontakt wird die UID am lokalen Benutzer vermerkt. Ist der
+     * Benutzer schon mit einer anderen UID verknuepft, bleibt diese bestehen
+     * (UNIQUE-Index, UPDATE OR IGNORE).
+     */
+    public function ownerForSso(?string $externalSub, string $username, bool $explicit): string
+    {
+        if (!$explicit && $externalSub !== null) {
+            $statement = $this->db->prepare('SELECT username FROM users WHERE external_sub = ?');
+            $statement->execute([$externalSub]);
+            $known = $statement->fetchColumn();
+
+            if ($known !== false) {
+                return (string) $known;
+            }
+        }
+
+        $owner = $this->ensureSsoUser($username);
+
+        if ($externalSub !== null) {
+            $statement = $this->db->prepare(
+                'UPDATE OR IGNORE users SET external_sub = ?
+                 WHERE username = ? AND external_sub IS NULL'
+            );
+            $statement->execute([$externalSub, $owner]);
+        }
+
+        return $owner;
+    }
+
     public function deleteUser(string $username): bool
     {
         $statement = $this->db->prepare('DELETE FROM users WHERE username = ?');

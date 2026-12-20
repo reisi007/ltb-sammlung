@@ -44,6 +44,25 @@ trait StoreSchema
             )'
         );
         $this->migrateSsoOnlyAuth();
+        $this->migrateSsoIdentity();
+    }
+
+    /**
+     * Stabile IdP-Identitaet: die Authentik-UID bleibt neben dem
+     * Benutzernamen gespeichert. Wird ein Benutzer im IdP umbenannt, findet
+     * die API die Sammlung ueber die UID weiter.
+     */
+    private function migrateSsoIdentity(): void
+    {
+        if (!$this->columnExists('users', 'external_sub')) {
+            $this->db->exec('ALTER TABLE users ADD COLUMN external_sub TEXT');
+        }
+
+        // Partieller Index: mehrere Benutzer ohne UID bleiben erlaubt.
+        $this->db->exec(
+            'CREATE UNIQUE INDEX IF NOT EXISTS users_external_sub
+             ON users (external_sub) WHERE external_sub IS NOT NULL'
+        );
     }
 
     /**

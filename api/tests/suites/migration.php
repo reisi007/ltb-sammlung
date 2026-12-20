@@ -180,6 +180,7 @@ $columns = array_column(
     'name'
 );
 check('password_hash ist entfernt', !in_array('password_hash', $columns, true));
+check('external_sub ist vorhanden', in_array('external_sub', $columns, true));
 check(
     'sessions ist entfernt',
     $checkDb->query(
@@ -193,3 +194,19 @@ check(
     )->fetchColumn() === 0
 );
 $checkDb = null;
+
+echo "Stabile SSO-Identitaet\n";
+$ssoStore = new Store($oldAuthPath, $workDir . '/no-seed.json');
+check(
+    'UID wird am owner vermerkt',
+    $ssoStore->ownerForSso('uid-test', 'legacy', false) === 'legacy'
+);
+$ssoReopened = new Store($oldAuthPath, $workDir . '/no-seed.json');
+check(
+    'UID ueberlebt den Neustart und eine Umbenennung',
+    $ssoReopened->ownerForSso('uid-test', 'neuer-name', false) === 'legacy'
+);
+check(
+    'umbenannter Name wird nicht angelegt',
+    $ssoReopened->findUser('neuer-name') === null
+);
