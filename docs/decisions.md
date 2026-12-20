@@ -84,15 +84,14 @@ isbn_map(owner, isbn, number, created_at)
   Headers vorher.
 - Die API vertraut dem Header **nur** von der konfigurierten Proxy-IP:
   `LTB_SSO_TRUSTED_PROXY` (exakte IP oder IPv4-CIDR, kommagetrennt). Ohne
-  diese Variable ist SSO aus und es gilt wie bisher das Session-Cookie.
-- Beim ersten SSO-Login wird der lokale Benutzer angelegt, mit einem
-  zufälligen, nie ausgegebenen Passwort-Hash (Login über die Login-Seite
-  ist für dieses Konto unmöglich). Die Autorisierung bleibt lokal über
-  `owner`.
+  diese Variable ist SSO aus und jede Anfrage ohne Identität ist 401.
+- Beim ersten SSO-Login wird der lokale Benutzer ohne Passwort angelegt
+  (die `users`-Zeile hält nur den Namen für die Autorisierung). Die
+  Autorisierung bleibt lokal über `owner`.
 - Der Authentik-Benutzername muss zu `[a-z0-9._-]{1,40}` passen; andere
   Namen werden abgelehnt (401, Log-Eintrag) statt still umgeschrieben.
-- Lokale Accounts und die Login-Seite bleiben als Rollback-Fallback
-  erhalten, bis die SSO-Schranke produktiv bestätigt ist.
+- Login-Seite und Sessions sind mit #43 entfernt. Ein Rollback heißt:
+  vorherigen Stand erneut deployen und ggf. das Caddy-Fragment zurücknehmen.
 
 ### Benutzerverwaltung in der Oberfläche (Issue #14)
 

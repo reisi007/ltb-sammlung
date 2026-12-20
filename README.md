@@ -6,8 +6,8 @@ und die freie Notiz „Enthalten in“. Zusätzlich gibt es eine Nummern-Übersi
 (1 bis zur höchsten vorhandenen Nummer), getrennte Tabs für Sonderserien,
 Donald Duck und Panzerknacker & Co sowie eine Suche nach Nummer oder Titel.
 
-Live: <https://ltb.all-the.rest/> (VPS, eigene Login-Seite und eigene
-Benutzerverwaltung in SQLite — nicht mehr das Konto von
+Live: <https://ltb.all-the.rest/> (VPS hinter Authentik-SSO; die
+Benutzerverwaltung und die owner-Rechte liegen in SQLite, nicht im Konto von
 `code.all-the.rest`).
 
 GitHub Pages ist **deaktiviert** und kein Auslieferungsweg für die Sammlung.
@@ -27,8 +27,9 @@ Die CI (`.github/workflows/ci.yml`) prüft nur Build und Gates.
 
 Dauerhafte Architektur-, Auth- und Cover-Entscheidungen stehen in
 [`docs/decisions.md`](docs/decisions.md). Kurzfassung: Der Code ist öffentlich,
-Sammlung und Katalog liegen nicht im Repository; die App hat eine eigene
-Login-Seite mit mehreren Benutzern; GitHub Pages bleibt deaktiviert. Wichtig:
+Sammlung und Katalog liegen nicht im Repository; die Anmeldung läuft über
+Authentik-SSO, die Autorisierung (owner) bleibt lokal in SQLite; GitHub Pages
+bleibt deaktiviert. Wichtig:
 Das Google Sheet ist per Link lesbar — der Login schützt die Oberfläche und die
 API, **nicht** die Sheet-Daten. Wer den Sheet-Link hat, braucht die App nicht.
 

@@ -26,7 +26,8 @@ korrigiert. Tabwechsel und die Auswahl einer Nummer bzw. Reihe schreiben einen
 neuen History-Eintrag, das Tippen im Suchfeld und der Umschalter „Fehlende
 anzeigen“ ersetzen den aktuellen Eintrag. Das Basispfad-Präfix aus
 `vite.config.ts` (`/ltb-sammlung/` im Dev-Server, `/` im Deploy) wird
-automatisch berücksichtigt. Die Anmeldung über `/login.html` bleibt unverändert.
+automatisch berücksichtigt. Die Anmeldung macht Authentik (SSO); eine lokale
+Login-Seite gibt es nicht mehr.
 
 ## Scripts
 
@@ -97,8 +98,8 @@ Technik:
 
 - **Frontend**: `CollectionRepository` (`src/lib/repository.ts`) liest
   `/api/collection`. Im Produktionsbuild gibt es **keinen** lokalen Snapshot:
-  ohne Session leitet die App nach `/login.html`, ein Serverfehler wird als
-  Fehler angezeigt. Nur im Dev-Betrieb (`import.meta.env.DEV`) fällt sie ohne
+  ohne gültige SSO-Identität antwortet die API mit 401 und die App zeigt einen
+  Fehler (es gibt keine Login-Seite mehr). Nur im Dev-Betrieb (`import.meta.env.DEV`) fällt sie ohne
   API auf `src/data/collection.json` zurück (dann nur lesend), damit lokale
   Arbeit ohne PHP-Stack möglich ist. `WritableCollectionRepository` schreibt
   über `POST/PATCH/DELETE /api/ltb`.
@@ -125,8 +126,8 @@ Technik:
   Der PHP-Container hängt nur im dedizierten Docker-Netz `ltb-edge` (neben
   Caddy keine weiteren Teilnehmer). Das externe Netz muss auf dem Host vor
   dem Deploy angelegt sein: `docker network create ltb-edge`.
-- **CSRF**: SameSite=Lax-Cookie plus Origin-Prüfung gegen den eigenen Host bei
-  schreibenden Requests.
+- **CSRF**: Origin-Prüfung gegen den eigenen Host bei schreibenden Requests
+  (es gibt kein Session-Cookie mehr).
 - **Datenbank**: SQLite im Volume `ltb_ltb_data` (Host:
   `/var/lib/docker/volumes/ltb_ltb_data/`). Beim ersten Start wird sie aus
   `src/data/collection.json` geseedet; danach ist sie die Quelle. Die
