@@ -40,6 +40,11 @@ services:
     image: php:8.3-fpm-alpine
     container_name: ltb-php
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     user: "82:82"
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
