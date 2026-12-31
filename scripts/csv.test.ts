@@ -35,6 +35,13 @@ describe("parseCsv", () => {
     ]);
   });
 
+  it("behält einen explizit leeren letzten Datensatz ohne Zeilenumbruch", () => {
+    expect(parseCsv('""')).toEqual([[""]]);
+    expect(parseCsv('a\n""')).toEqual([["a"], [""]]);
+    expect(parseCsv('""\n')).toEqual([[""]]);
+    expect(parseCsv("")).toEqual([]);
+  });
+
   it("parst eine Datei ohne abschließenden Zeilenumbruch", () => {
     expect(parseCsv("a,b\n1,2")).toEqual([
       ["a", "b"],
