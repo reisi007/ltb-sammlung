@@ -10,6 +10,7 @@ export function parseCsv(input: string): string[][] {
   let row: string[] = [];
   let field = "";
   let inQuotes = false;
+  let rowHasQuotedField = false;
 
   for (let index = 0; index < text.length; index += 1) {
     const character = text[index];
@@ -21,6 +22,7 @@ export function parseCsv(input: string): string[][] {
           index += 1;
         } else {
           inQuotes = false;
+          rowHasQuotedField = true;
         }
       } else {
         field += character;
@@ -41,12 +43,13 @@ export function parseCsv(input: string): string[][] {
       rows.push(row);
       row = [];
       field = "";
+      rowHasQuotedField = false;
     } else {
       field += character;
     }
   }
 
-  if (field.length > 0 || row.length > 0) {
+  if (field.length > 0 || row.length > 0 || rowHasQuotedField) {
     row.push(field);
     rows.push(row);
   }
